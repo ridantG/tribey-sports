@@ -5,6 +5,8 @@ import { playerRecords, leaders, matchKey } from "../src/lib/stats.ts";
 import { roundRobin, groupMatches, standings, groupSeeds, matchday } from "../src/lib/groups.ts";
 import { registrationErrors } from "../src/lib/registration.ts";
 import { formatError, matchCount, capacity } from "../src/lib/host.ts";
+import { minutesOf, formatTime, shiftWhen, dayOf } from "../src/lib/schedule.ts";
+import { forfeitScore, groupForfeits, bracketForfeits } from "../src/lib/forfeits.ts";
 
 const seeds = ["A", "B", "C", "D", "E", "F", "G", "H"];
 
@@ -113,4 +115,41 @@ assert.deepEqual(capacity(cap), { days: 2, needed: 16 * 50, available: 2 * 390, 
 assert.equal(capacity({ ...cap, pitches: 3 }).fits, true); // 11 slots × 50 = 550 ≤ 780
 assert.equal(capacity({ ...cap, end: "2026-12-04" }).fits, false); // end before start
 
-console.log("bracket + stats + groups + registration + host checks passed");
+// ---- schedule ----
+assert.equal(minutesOf("Mon, Nov 30 • 7:00 PM"), 19 * 60);
+assert.equal(minutesOf("Sat, Dec 19 • 12:30 PM"), 12 * 60 + 30);
+assert.equal(minutesOf("Sat, Dec 19 • 12:05 AM"), 5);
+assert.equal(minutesOf("TBC"), null);
+assert.equal(formatTime(19 * 60 + 45), "7:45 PM");
+assert.equal(formatTime(0), "12:00 AM");
+assert.equal(shiftWhen("Mon, Nov 30 • 7:00 PM", 45), "Mon, Nov 30 • 7:45 PM");
+assert.equal(shiftWhen("Mon, Nov 30 • 11:30 AM", 30), "Mon, Nov 30 • 12:00 PM");
+assert.equal(shiftWhen("TBC", 30), "TBC");
+assert.equal(dayOf("Mon, Nov 30 • 7:00 PM"), "Mon, Nov 30");
+
+// ---- forfeits ----
+assert.deepEqual(forfeitScore(0, 3), [0, 3]);
+assert.deepEqual(forfeitScore(1, 3), [3, 0]);
+const T = (id) => ({ id });
+const [ta, tb, tc, td] = ["a", "b", "c", "d"].map(T);
+// Group: unplayed fixtures against the DQ'd team are awarded; played results stand.
+// roundRobin(4) = (0,3) (1,2) (0,2) (3,1) (0,1) (2,3); d is out.
+const gf = groupForfeits([ta, tb, tc, td], [[1, 1]], new Set(["d"]), 3);
+assert.deepEqual(gf.results[0], [1, 1]); // a v d already played → stands
+assert.deepEqual(gf.results[3], [0, 3]); // d v b → b wins
+assert.deepEqual(gf.results[5], [3, 0]); // c v d → c wins
+assert.equal(gf.results[1], null); // b v c untouched
+assert.deepEqual(gf.auto, [3, 5]);
+assert.deepEqual(groupForfeits([ta, tb], [], new Set(["a", "b"]), 3).results, [null]); // both out → no award
+// Bracket: the DQ'd team's tie is awarded, and the winner's next tie waits for its opponent.
+let bf = bracketForfeits([ta, tb, tc, td], [], new Set(["b"]), 3);
+assert.deepEqual(bf.results[0][0], [3, 0]);
+assert.equal(bf.rounds[1][0].a, ta);
+assert.equal(bf.rounds[1][0].score, null);
+// A DQ'd team that already won its QF forfeits the next tie once the opponent is known.
+bf = bracketForfeits([ta, tb, tc, td], [[[2, 0], [1, 0]]], new Set(["a"]), 3);
+assert.deepEqual(bf.results[1][0], [0, 3]);
+assert.equal(bf.rounds[1][0].winner, tc);
+assert.deepEqual(bf.auto, [[1, 0]]);
+
+console.log("bracket + stats + groups + registration + host + schedule + forfeit checks passed");

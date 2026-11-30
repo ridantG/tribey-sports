@@ -1,5 +1,6 @@
-import PlayersStats from "@/components/tournaments/PlayersStats";
+import { redirect } from "next/navigation";
 
-export default function Page() {
-  return <PlayersStats />;
+// Player stats live on the Standings & Stats page now.
+export default async function Page({ params }: PageProps<"/tournaments/[id]/players">) {
+  redirect(`/tournaments/${(await params).id}/standings#players`);
 }

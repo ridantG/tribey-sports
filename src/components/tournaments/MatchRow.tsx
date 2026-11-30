@@ -14,17 +14,22 @@ type Props = {
   /** Organiser: score inputs. Group matches may be drawn; knockouts may not. */
   onSave?: (s: Score) => void;
   onStats?: () => void;
+  /** Organiser: record that a team didn't show. */
+  onNoShow?: (teamId: string) => void;
 };
 
-export default function MatchRow({ slot, highlightId, onSave, onStats }: Props) {
-  const { next } = useTournament();
+export default function MatchRow({ slot, highlightId, onSave, onStats, onNoShow }: Props) {
+  const { next, out } = useTournament();
   const { m } = slot;
   const [error, setError] = useState(false);
   const knockout = slot.group === undefined;
   const editable = onSave && m.a && m.b;
   const mine = !!highlightId && (m.a?.id === highlightId || m.b?.id === highlightId);
 
-  const [label, tone] = m.score
+  const absent = slot.forfeit && (m.a?.id === slot.forfeit ? m.a : m.b);
+  const [label, tone] = slot.forfeit
+    ? ["Walkover", "bg-amber-50 text-amber-800"]
+    : m.score
     ? ["Full time", "bg-slate-100 text-slate-600"]
     : !m.a || !m.b
       ? ["TBD", "bg-slate-50 text-slate-400"]
@@ -37,9 +42,14 @@ export default function MatchRow({ slot, highlightId, onSave, onStats }: Props) 
     return (
       <div className={`flex min-w-0 flex-1 items-center gap-2 ${s ? "flex-row-reverse text-right" : ""}`}>
         <TeamMark name={team?.name ?? "?"} accent={!!team && team.id === highlightId} />
-        <span className={`min-w-0 truncate text-xs ${team ? "font-semibold" : "text-slate-400 italic"} ${lost ? "text-slate-400" : "text-slate-900"}`}>
+        <span
+          className={`min-w-0 truncate text-xs ${team ? "font-semibold" : "text-slate-400 italic"} ${lost ? "text-slate-400" : "text-slate-900"} ${
+            team && out.has(team.id) ? "line-through" : ""
+          }`}
+        >
           {team?.name ?? "TBD"}
         </span>
+        {team && out.has(team.id) && <span className="shrink-0 rounded bg-red-50 px-1 text-[9px] font-bold text-red-700">DQ</span>}
       </div>
     );
   };
@@ -64,7 +74,10 @@ export default function MatchRow({ slot, highlightId, onSave, onStats }: Props) 
           <span className={`rounded-full px-1.5 py-0.5 font-semibold ${tone}`}>{label}</span>
           {slot.stage} • Pitch {slot.pitch}
         </span>
-        <span>{slot.when}</span>
+        <span className={slot.delayed ? "font-semibold text-amber-700" : ""}>
+          {slot.when}
+          {slot.delayed && " (delayed)"}
+        </span>
       </div>
       <div className="mt-2.5 flex items-center gap-3">
         {side(m.a, 0)}
@@ -79,19 +92,38 @@ export default function MatchRow({ slot, highlightId, onSave, onStats }: Props) 
         )}
         {side(m.b, 1)}
       </div>
-      {(editable || (onStats && m.score)) && (
+      {absent && (
+        <p className="mt-2 text-[10px] text-amber-800">
+          {absent.name} {out.has(absent.id) ? "disqualified" : "didn't show"} — {m.winner?.name} win by walkover
+        </p>
+      )}
+      {(editable || (onStats && m.score && !slot.forfeit)) && (
         <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
           <span className={`text-[10px] ${error ? "text-red-600" : "text-slate-500"}`}>
             {error
               ? "No draws in knockouts — enter the penalty result"
-              : !editable
+              : slot.forfeit
+                ? "Walkover — no player stats"
+                : !editable
                 ? "Result final"
                 : m.score
                   ? "Result saved"
                   : "Enter the final score"}
           </span>
-          <span className="flex gap-3">
-            {onStats && m.score && (
+          <span className="flex items-center gap-3">
+            {editable && onNoShow && !m.score && (
+              <select
+                aria-label="Record a no-show"
+                value=""
+                onChange={(e) => e.target.value && onNoShow(e.target.value)}
+                className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-slate-600"
+              >
+                <option value="">No-show…</option>
+                <option value={m.a!.id}>{m.a!.name} absent</option>
+                <option value={m.b!.id}>{m.b!.name} absent</option>
+              </select>
+            )}
+            {onStats && m.score && !slot.forfeit && (
               <button type="button" onClick={onStats} className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900">
                 <BarChart3 size={12} /> Player stats
               </button>
@@ -128,7 +160,7 @@ export default function MatchRow({ slot, highlightId, onSave, onStats }: Props) 
 
 /** Organiser match rows: score entry wired to the store, plus the per-player stats sheet. */
 export function useMatchEditor() {
-  const { t, slots, groupsLocked, saveScore, update } = useTournament();
+  const { t, slots, groupsLocked, out, saveScore, walkover, update } = useTournament();
   const [open, setOpen] = useState<string | null>(null);
   const slot = slots.find((s) => s.key === open);
 
@@ -138,8 +170,11 @@ export function useMatchEditor() {
       key={`${s.key}:${s.m.a?.id}:${s.m.b?.id}:${s.m.score}`}
       slot={s}
       highlightId={highlightId}
-      onSave={s.group !== undefined && groupsLocked ? undefined : (score) => saveScore(s.key, score)}
+      onSave={
+        (s.group !== undefined && groupsLocked) || (s.forfeit && out.has(s.forfeit)) ? undefined : (score) => saveScore(s.key, score)
+      }
       onStats={() => setOpen(s.key)}
+      onNoShow={(id) => walkover(s, id)}
     />
   );
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ChartColumn, ClipboardPen, LayoutGrid, Network, Plus, Shirt, Users } from "lucide-react";
+import { BookOpen, ChartColumn, LayoutGrid, Network, Plus, Shirt } from "lucide-react";
 import { ConsoleFrame, SideCard, TournamentTopBar } from "@/components/tournaments/Console";
 import { TournamentProvider } from "@/components/tournaments/TournamentStore";
 import { loadTournament, tournaments } from "@/lib/tournament-data";
@@ -14,11 +14,9 @@ export default async function TournamentLayout({ params, children }: LayoutProps
   const nav = [
     { href: `${base}/organiser`, label: "Overview", icon: <LayoutGrid size={15} /> },
     { href: `${base}/fixtures`, label: "Fixtures & Matches", icon: <Network size={15} /> },
-    { href: `${base}/standings`, label: "Standings & Groups", icon: <ChartColumn size={15} /> },
-    { href: `${base}/players`, label: "Players & Stats", icon: <Users size={15} /> },
+    { href: `${base}/standings`, label: "Standings & Stats", icon: <ChartColumn size={15} /> },
     { href: `${base}/rules`, label: "Rules & Info", icon: <BookOpen size={15} /> },
     { href: `${base}/participant`, label: "Player Hub", icon: <Shirt size={15} /> },
-    { href: `${base}/register`, label: "Register Team", icon: <ClipboardPen size={15} /> },
   ];
 
   return (

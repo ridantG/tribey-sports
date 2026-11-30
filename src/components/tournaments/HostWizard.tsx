@@ -2,20 +2,81 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Activity, ArrowLeft, ArrowRight, Check, CircleCheck, Goal, Minus, Plus, Rocket, Timer, TriangleAlert, Trophy, Volleyball, Zap } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, Check, CircleCheck, Goal, ImagePlus, Minus, Plus, Rocket, Timer, TriangleAlert, Trophy, Volleyball, X, Zap } from "lucide-react";
 import { Button, Card, CardHeader, Field, fieldClass } from "@/components/ui";
 import { capacity, formatError, matchCount, type Format } from "@/lib/host";
 import { ConsoleFrame, SideCard } from "./Console";
 import { hubNav } from "./hubNav";
 
-const sports = [
-  { name: "Football 7v7", note: "Campus ground • 2 × 20 min halves", icon: Goal, squad: [7, 10], mins: 40 },
-  { name: "Cricket T10", note: "Main ground • 10 overs a side", icon: Activity, squad: [11, 15], mins: 90 },
-  { name: "Basketball 5v5", note: "Indoor court • 4 × 8 min quarters", icon: Trophy, squad: [5, 10], mins: 40 },
-  { name: "Volleyball", note: "Best of 3 sets to 25", icon: Volleyball, squad: [6, 9], mins: 45 },
-  { name: "Badminton Doubles", note: "Sports complex • best of 3", icon: Zap, squad: [2, 3], mins: 30 },
-  { name: "Table Tennis", note: "Singles • best of 5 games", icon: Timer, squad: [1, 2], mins: 20 },
-] as const;
+type Variant = { name: string; note: string; squad: [min: number, max: number]; mins: number };
+
+/** Each sport and the formats it can be played in; picking a format sets squad size and match length. */
+const sports: { name: string; icon: typeof Goal; variants: Variant[] }[] = [
+  {
+    name: "Football",
+    icon: Goal,
+    variants: [
+      { name: "5-a-side", note: "Futsal court • 2 × 20 min", squad: [5, 8], mins: 40 },
+      { name: "7v7", note: "Campus ground • 2 × 20 min", squad: [7, 10], mins: 40 },
+      { name: "11-a-side", note: "Full pitch • 2 × 35 min", squad: [11, 16], mins: 70 },
+    ],
+  },
+  {
+    name: "Basketball",
+    icon: Trophy,
+    variants: [
+      { name: "5v5", note: "Full court • 4 × 8 min quarters", squad: [5, 10], mins: 40 },
+      { name: "3x3", note: "Half court • first to 21 or 10 min", squad: [3, 4], mins: 10 },
+    ],
+  },
+  {
+    name: "Cricket",
+    icon: Activity,
+    variants: [
+      { name: "T10", note: "Main ground • 10 overs a side", squad: [11, 15], mins: 90 },
+      { name: "T20", note: "Main ground • 20 overs a side", squad: [11, 15], mins: 180 },
+      { name: "Box cricket 6v6", note: "Indoor cage • 6 overs", squad: [6, 8], mins: 45 },
+    ],
+  },
+  {
+    name: "Volleyball",
+    icon: Volleyball,
+    variants: [
+      { name: "Indoor 6v6", note: "Best of 3 sets to 25", squad: [6, 9], mins: 45 },
+      { name: "Beach 2v2", note: "Sand court • best of 3 to 21", squad: [2, 3], mins: 40 },
+    ],
+  },
+  {
+    name: "Badminton",
+    icon: Zap,
+    variants: [
+      { name: "Singles", note: "Best of 3 games to 21", squad: [1, 1], mins: 30 },
+      { name: "Doubles", note: "Best of 3 games to 21", squad: [2, 3], mins: 30 },
+      { name: "Mixed doubles", note: "One man, one woman • best of 3", squad: [2, 2], mins: 30 },
+    ],
+  },
+  {
+    name: "Table Tennis",
+    icon: Timer,
+    variants: [
+      { name: "Singles", note: "Best of 5 games to 11", squad: [1, 1], mins: 20 },
+      { name: "Doubles", note: "Best of 5 games to 11", squad: [2, 2], mins: 25 },
+    ],
+  },
+];
+
+const MAX_RULES = 20;
+
+/** Shrink an uploaded logo to ≤160 px so the draft stays small in localStorage. */
+async function toLogo(file: File) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 160 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * scale);
+  c.height = Math.round(bmp.height * scale);
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/png");
+}
 
 const entrants = ["Departments", "Hostels", "Year batches", "Open to all students"];
 const eligibility = ["All years (UG & PG)", "Undergraduates only", "Postgraduates only", "First-years only (Freshers' Cup)"];
@@ -27,7 +88,9 @@ const formats: { id: Format; name: string; note: string }[] = [
 ];
 
 const initial = {
-  sport: "Football 7v7",
+  sport: "Football",
+  variant: "7v7",
+  logo: "",
   name: "",
   tagline: "",
   organiser: "Sports Council",
@@ -51,18 +114,23 @@ const initial = {
   medical: true,
   yellowBan: 2,
   walkover: 15,
+  customRules: [] as string[],
   published: false,
 };
 type Draft = typeof initial;
 
 const steps = ["Basics & Sport", "Format & Venue", "Rules & Eligibility", "Publish"];
-const storageKey = "tribey:host-draft:v2";
+const storageKey = "tribey:host-draft:v3";
 
 export default function HostWizard() {
   const [d, setD] = useState(initial);
   const [step, setStep] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
+  const [logoError, setLogoError] = useState("");
+  const sport = sports.find((x) => x.name === d.sport) ?? sports[0];
+  const pickVariant = (v: Variant) => setD((x) => ({ ...x, variant: v.name, squadMin: v.squad[0], squadMax: v.squad[1], matchMins: v.mins }));
+  const sportLabel = `${d.sport} ${d.variant}`;
 
   // ponytail: draft lives in localStorage; publishing should insert into Supabase `tournaments`.
   useEffect(() => {
@@ -174,19 +242,43 @@ export default function HostWizard() {
             <>
               <Section n={1} title="Select Sport Discipline">
                 <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-                  {sports.map((s) => {
-                    const on = d.sport === s.name;
+                  {sports.map((x) => {
+                    const on = d.sport === x.name;
                     return (
                       <button
-                        key={s.name}
+                        key={x.name}
                         type="button"
                         aria-pressed={on}
-                        onClick={() => setD((x) => ({ ...x, sport: s.name, squadMin: s.squad[0], squadMax: s.squad[1], matchMins: s.mins }))}
+                        onClick={() => {
+                          if (on) return;
+                          set("sport", x.name);
+                          pickVariant(x.variants[0]);
+                        }}
                         className={`rounded-lg border p-3 text-left transition ${on ? "border-brand-orange bg-brand-orange/5 ring-1 ring-brand-orange/30" : "border-slate-200 hover:border-slate-300"}`}
                       >
-                        <s.icon size={16} className={on ? "text-brand-orange" : "text-slate-400"} />
-                        <span className="mt-2 block text-xs font-semibold text-slate-900">{s.name}</span>
-                        <span className="block text-[10px] text-slate-500">{s.note}</span>
+                        <x.icon size={16} className={on ? "text-brand-orange" : "text-slate-400"} />
+                        <span className="mt-2 block text-xs font-semibold text-slate-900">{x.name}</span>
+                        <span className="block text-[10px] text-slate-500">{x.variants.map((v) => v.name).join(" • ")}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 text-[10px] font-bold tracking-wide text-slate-600 uppercase">{d.sport} format</div>
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {sport.variants.map((v) => {
+                    const on = d.variant === v.name;
+                    return (
+                      <button
+                        key={v.name}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => pickVariant(v)}
+                        className={`rounded-lg border px-3 py-2 text-left ${on ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 text-slate-700 hover:border-slate-300"}`}
+                      >
+                        <span className="block text-xs font-semibold">{v.name}</span>
+                        <span className={`block text-[10px] ${on ? "text-slate-300" : "text-slate-500"}`}>
+                          {v.note} • {v.squad[0] === v.squad[1] ? v.squad[0] : `${v.squad[0]}–${v.squad[1]}`} per team
+                        </span>
                       </button>
                     );
                   })}
@@ -194,6 +286,47 @@ export default function HostWizard() {
               </Section>
 
               <Section n={2} title="Tournament Identity & Host">
+                <div className="mb-3 flex items-center gap-3">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                    {d.logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- local data URL preview
+                      <img src={d.logo} alt="Tournament logo" className="h-full w-full object-contain" />
+                    ) : (
+                      <ImagePlus size={18} className="text-slate-400" />
+                    )}
+                  </span>
+                  <div>
+                    <div className="text-[10px] font-bold tracking-wide text-slate-600 uppercase">Tournament logo</div>
+                    <div className="mt-1 flex items-center gap-2">
+                      <label className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-slate-300">
+                        {d.logo ? "Change" : "Upload logo"}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          className="sr-only"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (!file) return;
+                            if (file.size > 5_000_000) return setLogoError("Logo must be under 5 MB.");
+                            try {
+                              set("logo", await toLogo(file));
+                              setLogoError("");
+                            } catch {
+                              setLogoError("Couldn't read that image — try a PNG or JPG.");
+                            }
+                          }}
+                        />
+                      </label>
+                      {d.logo && (
+                        <button type="button" onClick={() => set("logo", "")} className="text-[11px] font-semibold text-slate-500 hover:text-red-600">
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <p className={`mt-1 text-[10px] ${logoError ? "text-red-600" : "text-slate-500"}`}>{logoError || "PNG, JPG or WebP • shown on fixtures and the registration page"}</p>
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <div className="md:col-span-2">
                     <Field label="Official tournament name">
@@ -348,6 +481,52 @@ export default function HostWizard() {
                   </div>
                 )}
               </Section>
+
+              <Section n={4} title="Additional Rules" sub="Anything specific to this tournament — added to the rulebook squads see">
+                <form
+                  className="flex gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const input = e.currentTarget.elements.namedItem("rule") as HTMLInputElement;
+                    const rule = input.value.trim();
+                    if (rule && !d.customRules.includes(rule) && d.customRules.length < MAX_RULES) set("customRules", [...d.customRules, rule]);
+                    input.value = "";
+                  }}
+                >
+                  <input
+                    name="rule"
+                    maxLength={200}
+                    disabled={d.customRules.length >= MAX_RULES}
+                    placeholder="e.g. Jerseys must show the department name on the back"
+                    aria-label="New rule"
+                    className={`${fieldClass} mt-0`}
+                  />
+                  <Button variant="primary" size="sm" className="shrink-0 py-2!" disabled={d.customRules.length >= MAX_RULES}>
+                    <Plus size={13} /> Add rule
+                  </Button>
+                </form>
+                {d.customRules.length > 0 ? (
+                  <ol className="mt-3 space-y-1.5">
+                    {d.customRules.map((r, i) => (
+                      <li key={r} className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-800">
+                        <span className="font-semibold text-slate-400">{i + 1}.</span>
+                        <span className="flex-1">{r}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove rule ${i + 1}`}
+                          onClick={() => set("customRules", d.customRules.filter((x) => x !== r))}
+                          className="text-slate-400 hover:text-red-600"
+                        >
+                          <X size={13} />
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="mt-2 text-[11px] text-slate-500">No extra rules yet. The standard college rulebook always applies.</p>
+                )}
+                {d.customRules.length >= MAX_RULES && <p className="mt-2 text-[11px] text-amber-700">That&apos;s the maximum of {MAX_RULES} rules.</p>}
+              </Section>
             </>
           )}
 
@@ -369,12 +548,18 @@ export default function HostWizard() {
                 </div>
               ) : (
                 <>
-                  <CardHeader title="Review" sub="Everything squads will see on the registration page" />
+                  <div className="flex items-center gap-3">
+                    {d.logo && (
+                      // eslint-disable-next-line @next/next/no-img-element -- local data URL preview
+                      <img src={d.logo} alt="" className="h-12 w-12 rounded-lg border border-slate-200 object-contain" />
+                    )}
+                    <CardHeader title="Review" sub="Everything squads will see on the registration page" />
+                  </div>
                   <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-xs sm:grid-cols-2">
                     {[
                       ["Tournament", `${d.name || "—"}${d.tagline ? ` • ${d.tagline}` : ""}`],
                       ["Organiser", d.organiser || "—"],
-                      ["Sport", d.sport],
+                      ["Sport", sportLabel],
                       ["Dates", d.start && d.end ? `${d.start} → ${d.end} • ${d.from}–${d.to}` : "—"],
                       ["Venue", `${d.venue || "—"} • ${d.pitches} pitch${d.pitches > 1 ? "es" : ""}`],
                       ["Format", `${formats.find((f) => f.id === d.format)!.name} • ${matches || "—"} matches`],
@@ -390,6 +575,16 @@ export default function HostWizard() {
                       </div>
                     ))}
                   </dl>
+                  {d.customRules.length > 0 && (
+                    <div className="mt-4">
+                      <div className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">Additional rules</div>
+                      <ol className="mt-1 list-decimal space-y-1 pl-4 text-xs text-slate-800">
+                        {d.customRules.map((r) => (
+                          <li key={r}>{r}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
                 </>
               )}
             </Card>
@@ -411,9 +606,9 @@ export default function HostWizard() {
             <CardHeader title="Configuration Audit" action={<span className="text-[10px] font-semibold text-slate-500">{ready}/3 ready</span>} />
             <ul className="mt-3 space-y-2">
               {[
-                ["Basics & Sport", `${d.squads} teams • ${d.sport} • ${d.organiser || "No organiser"}`],
+                ["Basics & Sport", `${d.squads} teams • ${sportLabel} • ${d.organiser || "No organiser"}`],
                 ["Format & Venue", `${d.venue || "No venue"} • ${matches || "?"} matches`],
-                ["Rules & Eligibility", `${d.squadMin}–${d.squadMax} players • ${d.eligible}`],
+                ["Rules & Eligibility", `${d.squadMin}–${d.squadMax} players • ${d.customRules.length} extra rule${d.customRules.length === 1 ? "" : "s"}`],
               ].map(([title, sub], i) => (
                 <li key={title} className="flex items-start gap-2.5 rounded-lg bg-slate-50/70 px-3 py-2">
                   <span className={`mt-0.5 flex h-4 w-4 items-center justify-center rounded-full ${errors[i].length ? "bg-amber-100 text-amber-700" : "bg-emerald-500 text-white"}`}>

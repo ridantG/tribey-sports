@@ -12,7 +12,7 @@ export default function PlayerProfile({ playerId }: { playerId: string }) {
   const rec = records.get(playerId);
 
   const back = (
-    <Link href={`${base}/players`} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900">
+    <Link href={`${base}/standings#players`} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900">
       <ChevronLeft size={14} /> All players
     </Link>
   );

@@ -51,7 +51,7 @@ export default function TournamentsPage() {
               <div className="space-y-3 p-4">
                 <div>
                   <p className="text-[11px] text-slate-500">
-                    {t.sport} • {t.organiser}
+                    {t.sport} • {{ groups: "Groups + knockout", knockout: "Knockout", league: "Round-robin league" }[t.format]} • {t.organiser}
                   </p>
                   <h2 className="text-base leading-tight font-semibold text-slate-900">{t.name}</h2>
                   <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">

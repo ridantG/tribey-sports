@@ -10,6 +10,7 @@ import Bracket from "./Bracket";
 import { PageHeader } from "./Console";
 import { useMatchEditor } from "./MatchRow";
 import RegistrationsTable from "./RegistrationsTable";
+import MatchdayOps from "./MatchdayOps";
 import { GroupTable, ScorersCard } from "./Standings";
 import { useTournament } from "./TournamentStore";
 
@@ -102,6 +103,8 @@ export default function OrganiserDashboard() {
         />
       </div>
 
+      {t.status === "live" && <MatchdayOps />}
+
       {latest && (
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
@@ -156,9 +159,13 @@ export default function OrganiserDashboard() {
           {group ? (
             <Card className="p-4">
               <CardHeader
-                title="Group Stage Standings"
-                sub="Top 2 of each group reach the quarter-finals"
-                action={<Segmented label="Group" value={pool} onChange={setPool} options={groups.map((g) => ({ value: g.letter, label: `Pool ${g.letter}` }))} />}
+                title={t.format === "league" ? "League Table" : "Group Stage Standings"}
+                sub={t.format === "league" ? "Top of the table after the last matchday wins" : "Top 2 of each group reach the quarter-finals"}
+                action={
+                  groups.length > 1 && (
+                    <Segmented label="Group" value={pool} onChange={setPool} options={groups.map((g) => ({ value: g.letter, label: `Pool ${g.letter}` }))} />
+                  )
+                }
               />
               <div className="mt-2">
                 <GroupTable group={group} />

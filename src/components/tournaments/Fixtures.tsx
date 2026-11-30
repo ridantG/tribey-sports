@@ -1,35 +1,39 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, CircleCheck, Goal, Lock, Network, Users } from "lucide-react";
-import { Card, CardHeader, Segmented, StatTile } from "@/components/ui";
+import { Ban, CalendarDays, CircleCheck, Goal, Lock, Network, Users } from "lucide-react";
+import { Button, Card, CardHeader, Segmented, StatTile, fieldClass } from "@/components/ui";
 import Bracket from "./Bracket";
 import { PageHeader } from "./Console";
 import { useMatchEditor } from "./MatchRow";
 import PrintButton from "./PrintButton";
 import { useTournament } from "./TournamentStore";
+import type { Team } from "@/lib/tournament-data";
 
 export default function Fixtures() {
-  const { t, rounds, slots, groups, groupsLocked, myTeam } = useTournament();
+  const { t, rounds, slots, groups, groupsLocked, myTeam, out, disqualify } = useTournament();
   const { row, sheet } = useMatchEditor();
   const [stage, setStage] = useState("all");
 
   const played = slots.filter((s) => s.m.score);
-  const goals = played.reduce((n, s) => n + s.m.score![0] + s.m.score![1], 0);
-  // Still alive: everyone until the knockouts start, then whoever hasn't lost a knockout tie.
+  const goals = played.filter((s) => !s.forfeit).reduce((n, s) => n + s.m.score![0] + s.m.score![1], 0);
+  // Still in it: not disqualified, not out of a completed group, not beaten in a knockout tie.
   const knockedOut = new Set(rounds.flat().flatMap((m) => (m.winner ? [m.a?.id === m.winner.id ? m.b?.id : m.a?.id] : [])));
-  const groupOut = groups.flatMap((g) => (g.complete ? g.table.slice(2).map((r) => r.team.id) : []));
+  const groupOut = t.format === "groups" ? groups.flatMap((g) => (g.complete ? g.table.slice(2).map((r) => r.team.id) : [])) : [];
   const approved = t.teams.filter((x) => x.status === "approved");
-  const alive = approved.filter((x) => !knockedOut.has(x.id) && !groupOut.includes(x.id)).length;
+  const alive = approved.filter((x) => !out.has(x.id) && !knockedOut.has(x.id) && !groupOut.includes(x.id)).length;
+  const walkovers = slots.filter((s) => s.forfeit).length;
 
-  const stages = [...new Set(slots.map((s) => (s.group !== undefined ? "Group stage" : s.stage)))];
-  const inStage = (name: string) => slots.filter((s) => (s.group !== undefined ? "Group stage" : s.stage) === name);
+  // A league is listed by matchday; a group stage as one block; knockouts by round.
+  const stageOf = (s: (typeof slots)[number]) => (s.group !== undefined && t.format === "groups" ? "Group stage" : s.stage);
+  const stages = [...new Set(slots.map(stageOf))];
+  const inStage = (name: string) => slots.filter((s) => stageOf(s) === name);
   const shown = stage === "all" ? stages : [stage];
 
   return (
     <>
       <PageHeader
-        eyebrow="Fixtures • Championship tree"
+        eyebrow={t.format === "league" ? "Fixtures • Round-robin league" : t.format === "groups" ? "Fixtures • Groups + knockout" : "Fixtures • Knockout"}
         title="Tournament Fixtures & Match Matrix"
         sub={`${t.name} • ${approved.length} squads • ${t.pitches} pitch${t.pitches > 1 ? "es" : ""} at ${t.venue}`}
         actions={
@@ -53,15 +57,15 @@ export default function Fixtures() {
           icon={<Users size={14} />}
           value={alive}
           unit={`/ ${approved.length}`}
-          note={`${approved.length - alive} eliminated`}
+          note={t.format === "league" ? `${out.size} disqualified` : `${approved.length - alive} eliminated`}
           progress={alive / Math.max(1, approved.length)}
           bar="bg-slate-900"
         />
         <StatTile
-          label={`Total ${t.stats[0].label}`}
+          label={`Total ${t.stats[0].label.toLowerCase()}`}
           icon={<Goal size={14} />}
           value={goals}
-          note={`${(goals / Math.max(1, played.length)).toFixed(2)} per match`}
+          note={`${(goals / Math.max(1, played.length - walkovers)).toFixed(2)} per match${walkovers ? ` • ${walkovers} walkover${walkovers > 1 ? "s" : ""}` : ""}`}
           progress={1}
           bar="bg-blue-500"
         />
@@ -79,6 +83,7 @@ export default function Fixtures() {
         />
       </div>
 
+      {rounds.length > 0 && (
       <Card className="mt-4 p-4">
         <CardHeader
           icon={<Network size={14} />}
@@ -101,10 +106,13 @@ export default function Fixtures() {
           <Bracket rounds={rounds} roundTimes={t.roundTimes} highlightId={myTeam?.id} cup={t.name} />
         </div>
       </Card>
+      )}
+
+      <Disqualify teams={approved.filter((x) => !out.has(x.id))} out={approved.filter((x) => out.has(x.id))} onDisqualify={disqualify} />
 
       {shown.map((name) => {
         const list = inStage(name);
-        const lockedGroups = name === "Group stage" && groupsLocked;
+        const lockedGroups = t.format === "groups" && name === "Group stage" && groupsLocked;
         return (
           <Card key={name} className="mt-4 p-4">
             <CardHeader
@@ -125,5 +133,54 @@ export default function Fixtures() {
 
       {sheet}
     </>
+  );
+}
+
+function Disqualify({ teams, out, onDisqualify }: { teams: Team[]; out: Team[]; onDisqualify: (team: Team, reason: string) => void }) {
+  return (
+    <Card className="no-print mt-4 p-4">
+      <CardHeader
+        icon={<Ban size={14} />}
+        title="No-shows & Disqualifications"
+        sub="Record a no-show on any match below. A disqualified team forfeits every remaining fixture automatically — results already played stand."
+      />
+      <form
+        className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[14rem_1fr_auto]"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          const team = teams.find((x) => x.id === f.get("team"));
+          const reason = String(f.get("reason")).trim();
+          if (team && confirm(`Disqualify ${team.name}? Their remaining fixtures are awarded to opponents. This can't be undone.`)) {
+            onDisqualify(team, reason);
+            e.currentTarget.reset();
+          }
+        }}
+      >
+        <select name="team" required aria-label="Team to disqualify" defaultValue="" className={`${fieldClass} mt-0`}>
+          <option value="" disabled>
+            Choose team…
+          </option>
+          {teams.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </select>
+        <input name="reason" maxLength={80} placeholder="Reason (e.g. ineligible player)" aria-label="Reason" className={`${fieldClass} mt-0`} />
+        <Button variant="outline" size="sm" className="py-2!">
+          <Ban size={13} /> Disqualify
+        </Button>
+      </form>
+      {out.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {out.map((x) => (
+            <span key={x.id} className="rounded-md bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700">
+              {x.name} • DQ
+            </span>
+          ))}
+        </div>
+      )}
+    </Card>
   );
 }

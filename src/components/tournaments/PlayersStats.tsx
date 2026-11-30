@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDown, Medal, Search, Users } from "lucide-react";
+import { ArrowDown, Search, Users } from "lucide-react";
 import { Avatar, Card, SectionHeader, fieldClass } from "@/components/ui";
-import { leaders, type PlayerRecord } from "@/lib/stats";
+import type { PlayerRecord } from "@/lib/stats";
 import { useTournament } from "./TournamentStore";
 
+/** Searchable, sortable table of every player in a confirmed squad. */
 export default function PlayersStats() {
   const { t, records, me } = useTournament();
   const [query, setQuery] = useState("");
@@ -25,51 +26,7 @@ export default function PlayersStats() {
   const columns = [{ key: "played", short: "P", label: "Matches played" }, { key: "won", short: "W", label: "Wins" }, ...t.stats];
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {t.stats.slice(0, 2).map((s) => {
-          const top = leaders(all, s.key);
-          return (
-            <Card key={s.key} className="p-4">
-              <h3 className="flex items-center gap-2 font-semibold text-slate-900">
-                <Medal size={16} className="text-brand-orange" /> Top {s.label}
-              </h3>
-              {top.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-500">No {s.label.toLowerCase()} recorded yet.</p>
-              ) : (
-                <ol className="mt-3 space-y-2">
-                  {top.map((r, i) => (
-                    <li key={r.player.id}>
-                      <Link href={`${base}/players/${r.player.id}`} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1 hover:bg-slate-50">
-                        <span
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                            i === 0 ? "bg-brand-orange text-white" : "bg-slate-100 text-slate-600"
-                          }`}
-                        >
-                          {i + 1}
-                        </span>
-                        <Avatar name={r.player.name} accent={i === 0} className="h-8 w-8 text-[10px]" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-xs font-semibold text-slate-900">
-                            {r.player.name}
-                            {r.player.id === me?.id && <span className="text-brand-orange"> (You)</span>}
-                          </span>
-                          <span className="block text-[10px] text-slate-500">{r.team.name}</span>
-                        </span>
-                        <span className="text-right">
-                          <span className={`block text-sm font-bold ${i === 0 ? "text-brand-orange" : "text-slate-900"}`}>{r.totals[s.key]}</span>
-                          <span className="block text-[10px] text-slate-500">in {r.played} matches</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </Card>
-          );
-        })}
-      </div>
-
+    <div id="players" className="scroll-mt-20">
       <div>
         <SectionHeader
           title="All Players"

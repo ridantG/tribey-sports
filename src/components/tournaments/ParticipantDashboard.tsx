@@ -18,6 +18,8 @@ export default function ParticipantDashboard() {
   const mine = slots.filter(involves);
   const nextMine = mine.find((s) => !s.m.score);
   const myGroup = groups.find((g) => g.teams.some((x) => x.id === myTeam?.id));
+  const league = t.format === "league";
+  const myPos = myGroup ? myGroup.table.findIndex((r) => r.team.id === myTeam?.id) : -1;
   const koStages = rounds.map((r) => roundName(r.length));
   const advancesTo = nextMine && (nextMine.group !== undefined ? koStages[0] : koStages[koStages.indexOf(nextMine.stage) + 1]);
 
@@ -62,7 +64,9 @@ export default function ParticipantDashboard() {
                   ? myTeam.name
                   : myGroup && !myGroup.complete
                     ? "All your group matches are done"
-                    : `Knocked out in the ${mine.at(-1)!.group !== undefined ? "group stage" : mine.at(-1)!.stage}`}
+                    : league
+                      ? `Finished #${myPos + 1} in the league`
+                      : `Knocked out in the ${mine.at(-1)!.group !== undefined ? "group stage" : mine.at(-1)!.stage}`}
             </h2>
             <p className="text-xs text-slate-600">
               {champion?.id === myTeam.id
@@ -150,7 +154,7 @@ export default function ParticipantDashboard() {
         <div className="space-y-4">
           {myTeam && mine.length > 0 && (
             <Card className="p-4">
-              <CardHeader title={`Pathway to the ${koStages.at(-1) ?? "Final"}`} sub={myTeam.name} icon={<Trophy size={14} />} />
+              <CardHeader title={league ? "Season so far" : `Pathway to the ${koStages.at(-1) ?? "Final"}`} sub={myTeam.name} icon={<Trophy size={14} />} />
               <ol className="mt-3 space-y-2">
                 {mine.map((s) => {
                   const us = s.m.a?.id === myTeam.id ? 0 : 1;
@@ -189,13 +193,11 @@ export default function ParticipantDashboard() {
           {myGroup && (
             <Card className="p-4">
               <CardHeader
-                title={`Group ${myGroup.letter} ${myGroup.complete ? "Final " : ""}Standings`}
+                title={league ? "League Table" : `Group ${myGroup.letter} ${myGroup.complete ? "Final " : ""}Standings`}
                 sub={myGroup.complete ? "Group stage wrap-up" : "Live table"}
                 action={
                   myGroup.complete &&
-                  myGroup.table.findIndex((r) => r.team.id === myTeam?.id) < 2 && (
-                    <Badge tone="green">Qualified #{myGroup.table.findIndex((r) => r.team.id === myTeam?.id) + 1}</Badge>
-                  )
+                  myPos < (league ? 1 : 2) && <Badge tone="green">{league ? "Champions" : `Qualified #${myPos + 1}`}</Badge>
                 }
               />
               <div className="mt-2">
