@@ -2,11 +2,16 @@
 import type { Match } from "./bracket";
 import type { MatchStats, Player, Team } from "./tournament-data";
 
+/** Knockout match key; group matches use `g{group}-{fixture}`. */
 export const matchKey = (round: number, match: number) => `${round}-${match}`;
+export const groupKey = (group: number, fixture: number) => `g${group}-${fixture}`;
+
+/** Any played-or-not match with its stats key and a display label ("Group A", "Semi-finals"). */
+export type Fixture = { key: string; stage: string; m: Match<Team> };
 
 export type Game = {
-  round: number;
-  match: number;
+  key: string;
+  stage: string;
   opponent: Team;
   won: boolean;
   score: [us: number, them: number];
@@ -23,36 +28,35 @@ export type PlayerRecord = {
 };
 
 /**
- * One record per player of every given team. Only matches that currently have a
- * result count, and only for the two teams in that match — so stale stats left
- * behind by an edited bracket are ignored automatically.
+ * One record per player of every given team. Only fixtures that currently have a
+ * score count, and only for the two teams in them — so stale stats left behind
+ * by an edited result are ignored automatically.
  */
-export function playerRecords(teams: Team[], rounds: Match<Team>[][], stats: MatchStats, keys: string[]) {
+export function playerRecords(teams: Team[], fixtures: Fixture[], stats: MatchStats, keys: string[]) {
   const records = new Map<string, PlayerRecord>();
   for (const team of teams) {
     for (const player of team.players) {
       records.set(player.id, { player, team, played: 0, won: 0, totals: Object.fromEntries(keys.map((k) => [k, 0])), games: [] });
     }
   }
-  rounds.forEach((round, r) =>
-    round.forEach((m, i) => {
-      if (!m.winner || !m.score || !m.a || !m.b) return;
-      for (const [team, opponent, us, them] of [
-        [m.a, m.b, m.score[0], m.score[1]],
-        [m.b, m.a, m.score[1], m.score[0]],
-      ] as const) {
-        for (const p of team.players) {
-          const rec = records.get(p.id);
-          if (!rec) continue;
-          const line = stats[matchKey(r, i)]?.[p.id] ?? {};
-          rec.played++;
-          if (m.winner.id === team.id) rec.won++;
-          for (const k of keys) rec.totals[k] += line[k] ?? 0;
-          rec.games.push({ round: r, match: i, opponent, won: m.winner.id === team.id, score: [us, them], line });
-        }
+  for (const { key, stage, m } of fixtures) {
+    if (!m.score || !m.a || !m.b) continue;
+    for (const [team, opponent, us, them] of [
+      [m.a, m.b, m.score[0], m.score[1]],
+      [m.b, m.a, m.score[1], m.score[0]],
+    ] as const) {
+      const won = m.winner?.id === team.id;
+      for (const p of team.players) {
+        const rec = records.get(p.id);
+        if (!rec) continue;
+        const line = stats[key]?.[p.id] ?? {};
+        rec.played++;
+        if (won) rec.won++;
+        for (const k of keys) rec.totals[k] += line[k] ?? 0;
+        rec.games.push({ key, stage, opponent, won, score: [us, them], line });
       }
-    }),
-  );
+    }
+  }
   return records;
 }
 

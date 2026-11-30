@@ -1,16 +1,22 @@
 "use client";
 
 import { Megaphone, Send } from "lucide-react";
-import { Button, Card, fieldClass } from "@/components/ui";
+import { Button, Card, CardHeader, fieldClass } from "@/components/ui";
 import type { Announcement } from "@/lib/tournament-data";
 
 /** Read-only list; pass `onPost` to show the organiser's composer. */
-export default function Announcements({ items, onPost }: { items: Announcement[]; onPost?: (text: string) => void }) {
+export default function Announcements({
+  items,
+  onPost,
+  title = "Announcements",
+}: {
+  items: Announcement[];
+  onPost?: (text: string) => void;
+  title?: string;
+}) {
   return (
     <Card className="p-4">
-      <h3 className="flex items-center gap-2 font-semibold text-slate-900">
-        <Megaphone size={16} className="text-brand-orange" /> Announcements
-      </h3>
+      <CardHeader title={title} sub={onPost ? "Broadcast to every registered team" : "From the organisers"} icon={<Megaphone size={14} />} />
       {onPost && (
         <form
           className="mt-3 space-y-2"

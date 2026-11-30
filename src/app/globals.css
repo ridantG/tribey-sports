@@ -1,15 +1,22 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-brand-orange: #c2410c;
+  /* #d1440f: brighter than the old #c2410c but still 4.6:1 on white for small text */
+  --color-brand-orange: #d1440f;
   --color-brand-navy: #18181b;
-  --color-brand-surface: #f4f5f7;
-  --font-sans: var(--font-outfit);
+  --color-brand-surface: #f7f8fa;
+  --font-sans: var(--font-inter);
 }
 
 /* Tailwind v4 dropped the pointer cursor on buttons; the original (v3) had it. */
 @layer base {
   button:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
   }
 }

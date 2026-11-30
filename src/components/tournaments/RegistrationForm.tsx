@@ -246,8 +246,10 @@ export default function RegistrationForm() {
           <div className="border-t border-slate-100 pt-3">
             <div className="text-[10px] font-bold tracking-wide text-slate-600 uppercase">Rules</div>
             <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-slate-700">
-              {t.rules.map((r) => (
-                <li key={r}>{r}</li>
+              {t.rules.flatMap((s) => s.items).map(([title, text]) => (
+                <li key={title}>
+                  <b className="font-semibold">{title}.</b> {text}
+                </li>
               ))}
             </ul>
           </div>

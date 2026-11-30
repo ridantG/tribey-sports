@@ -1,133 +1,93 @@
-"use client";
-
-import { useState } from "react";
-import { BarChart3, Check } from "lucide-react";
-import { roundName, type Match, type Score } from "@/lib/bracket";
+import { Trophy } from "lucide-react";
+import { roundName, type Match } from "@/lib/bracket";
 import type { Team } from "@/lib/tournament-data";
 
 type Props = {
   rounds: Match<Team>[][];
   roundTimes: string[];
   highlightId?: string;
-  /** When set, played-able matches get score inputs (organiser view). */
-  onScore?: (round: number, match: number, score: Score) => void;
-  /** Organiser: open the per-player match sheet for a played match. */
-  onStats?: (round: number, match: number) => void;
+  /** Caption under the champion card, e.g. the tournament name. */
+  cup?: string;
 };
 
-export default function Bracket({ rounds, roundTimes, highlightId, onScore, onStats }: Props) {
+const line = "border-slate-300";
+
+/**
+ * Read-only knockout tree. Every match cell takes an equal share of its column's
+ * height, so a next-round match sits exactly level with the midpoint of the pair
+ * feeding it; the stubs and the pair's vertical bar draw the connectors.
+ */
+export default function Bracket({ rounds, roundTimes, highlightId, cup }: Props) {
+  const champion = rounds.at(-1)?.[0].winner;
   return (
-    <div className="flex gap-4 overflow-x-auto pb-2">
-      {rounds.map((round, r) => (
-        <div key={r} className="flex min-w-56 flex-1 flex-col">
-          <div className="mb-2">
-            <div className="text-[10px] font-bold tracking-wide text-slate-600 uppercase">{roundName(round.length)}</div>
-            <div className="text-[11px] text-slate-500">{roundTimes[r]}</div>
+    <div className="overflow-x-auto pb-1">
+      <div className="flex min-w-max">
+        {rounds.map((round, r) => (
+          <div key={r} className="flex w-52 flex-col">
+            <ColumnHead title={roundName(round.length)} sub={roundTimes[r]} indent={r > 0} />
+            <div className="flex flex-1 flex-col">
+              {Array.from({ length: Math.ceil(round.length / 2) }, (_, p) => round.slice(p * 2, p * 2 + 2)).map((pair, p) => (
+                <div key={p} className="relative flex flex-1 flex-col">
+                  {pair.map((m, i) => (
+                    <div key={i} className={`relative flex flex-1 items-center py-2 pr-4 ${r > 0 ? "pl-4" : ""}`}>
+                      {r > 0 && <span className={`absolute top-1/2 left-0 w-4 border-t ${line}`} />}
+                      <span className={`absolute top-1/2 right-0 w-4 border-t ${line}`} />
+                      <MatchBox m={m} highlightId={highlightId} />
+                    </div>
+                  ))}
+                  {pair.length === 2 && <span className={`absolute top-1/4 right-0 bottom-1/4 border-r ${line}`} />}
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-1 flex-col justify-around gap-3">
-            {round.map((m, i) => (
-              <MatchCard
-                // remount (reset score inputs) when the pairing or saved result changes
-                key={`${i}:${m.a?.id}:${m.b?.id}:${m.score}`}
-                match={m}
-                highlightId={highlightId}
-                onScore={onScore && m.a && m.b ? (s) => onScore(r, i, s) : undefined}
-                onStats={onStats && m.winner ? () => onStats(r, i) : undefined}
-              />
-            ))}
+        ))}
+        <div className="flex w-44 flex-col">
+          <ColumnHead title="Champion" indent />
+          <div className="relative flex flex-1 items-center pl-4">
+            <span className={`absolute top-1/2 left-0 w-4 border-t ${line}`} />
+            <div className={`w-full rounded-lg border p-3 text-center ${champion ? "border-amber-200 bg-amber-50" : "border-dashed border-slate-200 bg-white"}`}>
+              <Trophy size={18} className={`mx-auto ${champion ? "text-amber-600" : "text-slate-300"}`} />
+              <div className={`mt-1 truncate text-xs font-semibold ${champion ? "text-slate-900" : "text-slate-400 italic"}`}>{champion?.name ?? "To be decided"}</div>
+              {cup && <div className="truncate text-[10px] text-slate-500">{cup}</div>}
+            </div>
           </div>
         </div>
-      ))}
+      </div>
     </div>
   );
 }
 
-function MatchCard({
-  match,
-  highlightId,
-  onScore,
-  onStats,
-}: {
-  match: Match<Team>;
-  highlightId?: string;
-  onScore?: (s: Score) => void;
-  onStats?: () => void;
-}) {
-  const [error, setError] = useState(false);
-  const mine = highlightId && (match.a?.id === highlightId || match.b?.id === highlightId);
-
-  const row = (team: Team | null, side: 0 | 1) => {
-    const won = !!team && match.winner?.id === team.id;
-    const lost = !!match.winner && !won;
-    return (
-      <div className={`flex items-center gap-2 px-3 py-2 text-xs ${side ? "border-t border-slate-100" : ""}`}>
-        <span
-          className={`min-w-0 flex-1 truncate ${team ? "font-semibold" : "text-slate-400 italic"} ${
-            lost ? "text-slate-400" : team?.id === highlightId ? "text-brand-orange" : "text-slate-900"
-          }`}
-        >
-          {team?.name ?? "TBD"}
-        </span>
-        {onScore ? (
-          <input
-            name={side ? "b" : "a"}
-            type="number"
-            min={0}
-            max={99}
-            required
-            defaultValue={match.score?.[side]}
-            aria-label={`${team?.name} score`}
-            className="w-10 rounded-md bg-slate-100 px-1.5 py-0.5 text-center text-xs font-bold outline-hidden focus:ring-2 focus:ring-brand-orange/40"
-          />
-        ) : (
-          <span className={`w-5 text-right font-bold tabular-nums ${won ? "text-brand-orange" : "text-slate-500"}`}>
-            {match.score?.[side] ?? ""}
-          </span>
-        )}
-      </div>
-    );
-  };
-
-  const card = `overflow-hidden rounded-xl border bg-white ${mine ? "border-brand-orange ring-1 ring-brand-orange" : "border-slate-200"}`;
-
-  if (!onScore) {
-    return (
-      <div className={card}>
-        {row(match.a, 0)}
-        {row(match.b, 1)}
-      </div>
-    );
-  }
-
+function ColumnHead({ title, sub, indent }: { title: string; sub?: string; indent?: boolean }) {
   return (
-    <form
-      className={card}
-      onSubmit={(e) => {
-        e.preventDefault();
-        const f = new FormData(e.currentTarget);
-        const a = Number(f.get("a"));
-        const b = Number(f.get("b"));
-        setError(a === b);
-        if (a !== b) onScore([a, b]);
-      }}
-    >
-      {row(match.a, 0)}
-      {row(match.b, 1)}
-      <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-3 py-1.5">
-        <span className={`text-[10px] ${error ? "text-red-600" : "text-slate-500"}`}>
-          {error ? "No draws — enter the penalty result" : match.winner ? "Result saved" : "Enter final score"}
-        </span>
-        <span className="flex gap-3">
-          {onStats && (
-            <button type="button" onClick={onStats} className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900">
-              <BarChart3 size={12} /> Player stats
-            </button>
-          )}
-          <button type="submit" className="flex items-center gap-1 text-[11px] font-semibold text-brand-orange">
-            <Check size={12} /> Save
-          </button>
-        </span>
-      </div>
-    </form>
+    <div className={`mb-2 h-8 ${indent ? "pl-4" : ""}`}>
+      <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">{title}</div>
+      {sub && <div className="truncate text-[10px] text-slate-400">{sub}</div>}
+    </div>
+  );
+}
+
+function MatchBox({ m, highlightId }: { m: Match<Team>; highlightId?: string }) {
+  const mine = !!highlightId && (m.a?.id === highlightId || m.b?.id === highlightId);
+  return (
+    <div className={`w-full overflow-hidden rounded-lg border bg-white text-[11px] ${mine ? "border-brand-orange ring-1 ring-brand-orange/30" : "border-slate-200"}`}>
+      {[m.a, m.b].map((team, s) => {
+        const won = !!team && m.winner?.id === team.id;
+        return (
+          <div key={s} className={`flex items-center gap-2 py-1.5 pr-2.5 ${s ? "border-t border-slate-100" : ""}`}>
+            <span className={`h-4 w-1 shrink-0 rounded-r ${won ? "bg-emerald-500" : "bg-transparent"}`} />
+            <span
+              className={`min-w-0 flex-1 truncate ${
+                !team
+                  ? "text-slate-400 italic"
+                  : `font-semibold ${m.winner && !won ? "text-slate-400" : team.id === highlightId ? "text-brand-orange" : "text-slate-800"}`
+              }`}
+            >
+              {team?.name ?? "TBD"}
+            </span>
+            <span className={`font-bold tabular-nums ${won ? "text-slate-900" : "text-slate-400"}`}>{m.score?.[s] ?? ""}</span>
+          </div>
+        );
+      })}
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, MapPin, Trophy } from "lucide-react";
-import StatusBadge from "@/components/tournaments/StatusBadge";
-import TournamentTabs from "@/components/tournaments/TournamentTabs";
+import { BookOpen, ChartColumn, ClipboardPen, LayoutGrid, Network, Plus, Shirt, Users } from "lucide-react";
+import { ConsoleFrame, SideCard, TournamentTopBar } from "@/components/tournaments/Console";
 import { TournamentProvider } from "@/components/tournaments/TournamentStore";
 import { loadTournament, tournaments } from "@/lib/tournament-data";
 
@@ -11,28 +10,38 @@ export function generateStaticParams() {
 
 export default async function TournamentLayout({ params, children }: LayoutProps<"/tournaments/[id]">) {
   const t = await loadTournament(params);
+  const base = `/tournaments/${t.id}`;
+  const nav = [
+    { href: `${base}/organiser`, label: "Overview", icon: <LayoutGrid size={15} /> },
+    { href: `${base}/fixtures`, label: "Fixtures & Matches", icon: <Network size={15} /> },
+    { href: `${base}/standings`, label: "Standings & Groups", icon: <ChartColumn size={15} /> },
+    { href: `${base}/players`, label: "Players & Stats", icon: <Users size={15} /> },
+    { href: `${base}/rules`, label: "Rules & Info", icon: <BookOpen size={15} /> },
+    { href: `${base}/participant`, label: "Player Hub", icon: <Shirt size={15} /> },
+    { href: `${base}/register`, label: "Register Team", icon: <ClipboardPen size={15} /> },
+  ];
+
   return (
-    <div className="space-y-5 py-4">
-      <div className="space-y-3">
-        <Link href="/tournaments" className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900">
-          <ChevronLeft size={14} /> All tournaments
-        </Link>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-[11px] text-slate-600">
-              <StatusBadge status={t.status} /> {t.college} • {t.sport} • by {t.organiser}
-            </div>
-            <h1 className="mt-1 text-3xl font-semibold text-brand-navy">{t.name}</h1>
-            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-              <span className="flex items-center gap-1.5"><CalendarDays size={13} className="text-brand-orange" /> {t.dates}</span>
-              <span className="flex items-center gap-1.5"><MapPin size={13} className="text-brand-orange" /> {t.venue}</span>
-              <span className="flex items-center gap-1.5"><Trophy size={13} className="text-brand-orange" /> {t.prize}</span>
-            </div>
-          </div>
-          <TournamentTabs id={t.id} />
-        </div>
-      </div>
-      <TournamentProvider tournament={t}>{children}</TournamentProvider>
-    </div>
+    <TournamentProvider tournament={t}>
+      <ConsoleFrame
+        nav={nav}
+        top={<TournamentTopBar options={tournaments.map(({ id, name }) => ({ id, name }))} />}
+        footer={
+          <>
+            <SideCard title={t.venue} sub={`${t.pitches} pitch${t.pitches > 1 ? "es" : ""} • ${t.dates}`} status={t.status === "completed" ? undefined : "Active"} />
+            <SideCard title="Host a tournament" sub="Format, venue, rules & KYC in 4 steps">
+              <Link
+                href="/tournaments/host"
+                className="mt-2 flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-1.5 text-[11px] font-semibold text-slate-700 hover:border-slate-300"
+              >
+                <Plus size={13} /> New tournament
+              </Link>
+            </SideCard>
+          </>
+        }
+      >
+        {children}
+      </ConsoleFrame>
+    </TournamentProvider>
   );
 }

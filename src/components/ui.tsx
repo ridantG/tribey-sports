@@ -1,7 +1,92 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <div className={`rounded-2xl border border-slate-100 bg-white shadow-xs ${className}`}>{children}</div>;
+  return <div className={`rounded-xl border border-slate-200/70 bg-white shadow-xs ${className}`}>{children}</div>;
+}
+
+/** Card title row: title + muted subtitle, optional icon and right-side action. */
+export function CardHeader({ title, sub, icon, action }: { title: ReactNode; sub?: ReactNode; icon?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-w-0 items-start gap-2.5">
+        {icon && <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-orange/10 text-brand-orange">{icon}</span>}
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+          {sub && <p className="text-[11px] text-slate-500">{sub}</p>}
+        </div>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/** Dashboard KPI tile: label + icon, big value with muted unit, note, optional progress bar (0–1). */
+export function StatTile({
+  label,
+  value,
+  unit,
+  note,
+  icon,
+  progress,
+  bar = "bg-brand-orange",
+}: {
+  label: string;
+  value: ReactNode;
+  unit?: string;
+  note?: ReactNode;
+  icon?: ReactNode;
+  progress?: number;
+  bar?: string;
+}) {
+  return (
+    <Card className="p-4">
+      <div className="flex items-start justify-between gap-2 text-[11px] font-medium text-slate-500">
+        {label}
+        {icon && <span className="text-brand-orange">{icon}</span>}
+      </div>
+      <div className="mt-2 text-2xl leading-none font-semibold text-slate-900 tabular-nums">
+        {value}
+        {unit && <span className="ml-1 text-sm font-normal text-slate-400">{unit}</span>}
+      </div>
+      {note && <div className="mt-1.5 text-[11px] text-slate-500">{note}</div>}
+      {progress !== undefined && (
+        <div className="mt-3 h-1 rounded-full bg-slate-100">
+          <div className={`h-full rounded-full ${bar}`} style={{ width: `${Math.min(1, Math.max(0, progress)) * 100}%` }} />
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/** Segmented control (tabs on a grey track). */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: readonly { value: T; label: ReactNode }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-slate-100 p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={o.value === value}
+          onClick={() => onChange(o.value)}
+          className={`rounded-md px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition ${
+            o.value === value ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 const badgeTones = {
@@ -152,6 +237,19 @@ const initialsOf = (name: string) =>
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+/** Square team crest with initials (e.g. "CS"). */
+export function TeamMark({ name, accent = false }: { name: string; accent?: boolean }) {
+  return (
+    <span
+      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-[9px] font-bold ${
+        accent ? "border-brand-orange/30 bg-brand-orange/10 text-brand-orange" : "border-slate-200 bg-slate-50 text-slate-600"
+      }`}
+    >
+      {initialsOf(name)}
+    </span>
+  );
+}
 
 export function Avatar({ name, accent = false, className = "h-7 w-7 text-[10px]" }: { name: string; accent?: boolean; className?: string }) {
   return (

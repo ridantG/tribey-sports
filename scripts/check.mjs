@@ -2,7 +2,9 @@
 import assert from "node:assert/strict";
 import { buildBracket, setResult, roundName } from "../src/lib/bracket.ts";
 import { playerRecords, leaders, matchKey } from "../src/lib/stats.ts";
+import { roundRobin, groupMatches, standings, groupSeeds, matchday } from "../src/lib/groups.ts";
 import { registrationErrors } from "../src/lib/registration.ts";
+import { formatError, matchCount, capacity, payouts } from "../src/lib/host.ts";
 
 const seeds = ["A", "B", "C", "D", "E", "F", "G", "H"];
 
@@ -43,7 +45,8 @@ const stats = {
   "1-0": { x0: { goals: 1 }, y0: { goals: 9 } }, // y0 isn't in the final → must be ignored
 };
 const rounds = buildBracket([X, Y, Z, W], [[[2, 1], [1, 0]], [[1, 0]]]);
-const recs = playerRecords([X, Y, Z, W], rounds, stats, ["goals", "yellow"]);
+const fixtures = rounds.flatMap((round, r) => round.map((m, i) => ({ key: matchKey(r, i), stage: "", m })));
+const recs = playerRecords([X, Y, Z, W], fixtures, stats, ["goals", "yellow"]);
 assert.deepEqual(recs.get("x0").totals, { goals: 3, yellow: 0 });
 assert.equal(recs.get("x0").played, 2);
 assert.equal(recs.get("x0").won, 2);
@@ -54,6 +57,37 @@ assert.deepEqual(recs.get("x0").games[1].score, [1, 0]);
 assert.deepEqual(recs.get("w0").games[0].score, [0, 1]); // scores flipped to the player's perspective
 assert.deepEqual(leaders(recs.values(), "goals").map((r) => r.player.id), ["x0", "y0"]);
 assert.equal(matchKey(1, 0), "1-0");
+// Draws count as played, not won.
+const drawRecs = playerRecords([X, Y], [{ key: "g0-0", stage: "Group A", m: { a: X, b: Y, score: [1, 1], winner: null } }], {}, ["goals"]);
+assert.deepEqual([drawRecs.get("x0").played, drawRecs.get("x0").won], [1, 0]);
+
+// ---- groups ----
+// Every pair exactly once, n/2 per matchday, nobody plays twice on a matchday.
+for (const n of [3, 4, 5, 6]) {
+  const rr = roundRobin(n);
+  assert.equal(rr.length, (n * (n - 1)) / 2);
+  assert.equal(new Set(rr.map(([a, b]) => [Math.min(a, b), Math.max(a, b)].join())).size, rr.length);
+  const days = Map.groupBy(rr, (_, f) => matchday(n, f));
+  for (const day of days.values()) assert.equal(new Set(day.flat()).size, day.flat().length);
+}
+assert.deepEqual(roundRobin(4), [[0, 3], [1, 2], [0, 2], [3, 1], [0, 1], [2, 3]]);
+
+const [A, B, C, D] = ["A", "B", "C", "D"];
+const gm = groupMatches([A, B, C, D], [[3, 0], [1, 1], [2, 1], [0, 2], [2, 1], [1, 1]]);
+assert.equal(gm[1].winner, null); // draw
+const table = standings([A, B, C, D], gm);
+assert.deepEqual(table.map((r) => [r.team, r.pts, r.gf - r.ga]), [["A", 9, 5], ["B", 4, 1], ["C", 2, -1], ["D", 1, -5]]);
+assert.deepEqual([table[1].w, table[1].d, table[1].l, table[1].p], [1, 1, 1, 3]);
+// Level on points → goal difference decides.
+const gd = standings(["P", "Q"], [{ a: "P", b: "Q", score: [1, 1], winner: null }, { a: "Q", b: "P", score: null, winner: null }]);
+assert.deepEqual(gd.map((r) => r.p), [1, 1]);
+// Unplayed fixtures don't count.
+assert.equal(standings([A, B, C, D], groupMatches([A, B, C, D], [])).every((r) => r.p === 0), true);
+
+const tables = ["A", "B", "C", "D"].map((g) => [`${g}1`, `${g}2`, `${g}3`].map((team) => ({ team })));
+assert.deepEqual(groupSeeds(tables, [true, true, true, true]), ["A1", "B2", "C1", "D2", "B1", "A2", "D1", "C2"]);
+assert.deepEqual(groupSeeds(tables, [true, false, true, true]), ["A1", null, "C1", "D2", null, "A2", "D1", "C2"]); // B incomplete → TBD
+assert.deepEqual(groupSeeds(tables.slice(0, 2), [true, true]), ["A1", "B2", "B1", "A2"]);
 
 // ---- registration ----
 const existing = [
@@ -65,4 +99,19 @@ assert.equal(registrationErrors({ name: " cs strikers ", rollNos: ["ME24-001"] }
 assert.match(registrationErrors({ name: "X", rollNos: ["me24-001", "ME24 001".replace(" ", "-")] }, existing)[0], /twice.*ME24-001/);
 assert.match(registrationErrors({ name: "X", rollNos: ["cs24-101 "] }, existing)[0], /CS24-101 \(Insan\) already plays for CS Strikers/);
 
-console.log("bracket + stats + registration checks passed");
+// ---- host wizard ----
+assert.equal(formatError("knockout", 16), null);
+assert.match(formatError("knockout", 12), /4, 8, 16/);
+assert.equal(formatError("groups", 16), null);
+assert.match(formatError("groups", 4), /Groups of 4/);
+assert.equal(formatError("league", 6), null);
+assert.equal(matchCount("knockout", 16), 15);
+assert.equal(matchCount("league", 6), 15);
+assert.equal(matchCount("groups", 16), 24 + 7); // 4 groups × 6, then QF/SF/F
+const cap = { matches: 31, pitches: 2, matchMins: 40, bufferMins: 10, start: "2026-12-05", end: "2026-12-06", from: "16:00", to: "22:30" };
+assert.deepEqual(capacity(cap), { days: 2, needed: 16 * 50, available: 2 * 390, fits: false });
+assert.equal(capacity({ ...cap, pitches: 3 }).fits, true); // 11 slots × 50 = 550 ≤ 780
+assert.equal(capacity({ ...cap, end: "2026-12-04" }).fits, false); // end before start
+assert.deepEqual(payouts(35000), [21000, 10500, 3500]);
+
+console.log("bracket + stats + groups + registration + host checks passed");

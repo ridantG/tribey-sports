@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { ChevronLeft, GraduationCap, Hash, Shirt } from "lucide-react";
 import { Avatar, Badge, Card } from "@/components/ui";
-import { roundName } from "@/lib/bracket";
 import { leaders } from "@/lib/stats";
 import { useTournament } from "./TournamentStore";
 
 export default function PlayerProfile({ playerId }: { playerId: string }) {
-  const { t, rounds, records, me } = useTournament();
+  const { t, records, me } = useTournament();
   const base = `/tournaments/${t.id}`;
   const rec = records.get(playerId);
 
@@ -98,7 +97,7 @@ export default function PlayerProfile({ playerId }: { playerId: string }) {
             <table className="w-full min-w-[480px] text-left text-xs">
               <thead className="text-[10px] tracking-wide text-slate-500 uppercase">
                 <tr>
-                  <th className="py-2 font-semibold">Round</th>
+                  <th className="py-2 font-semibold">Stage</th>
                   <th className="py-2 font-semibold">Opponent</th>
                   <th className="py-2 font-semibold">Result</th>
                   {t.stats.map((s) => (
@@ -110,12 +109,12 @@ export default function PlayerProfile({ playerId }: { playerId: string }) {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {rec.games.map((g) => (
-                  <tr key={`${g.round}-${g.match}`}>
-                    <td className="py-2 pr-3 text-slate-600">{roundName(rounds[g.round].length)}</td>
+                  <tr key={g.key}>
+                    <td className="py-2 pr-3 text-slate-600">{g.stage}</td>
                     <td className="py-2 pr-3 font-medium text-slate-900">{g.opponent.name}</td>
                     <td className="py-2 pr-3">
                       <Badge tone={g.won ? "green" : "neutral"}>
-                        {g.won ? "W" : "L"} {g.score[0]}–{g.score[1]}
+                        {g.won ? "W" : g.score[0] === g.score[1] ? "D" : "L"} {g.score[0]}–{g.score[1]}
                       </Badge>
                     </td>
                     {t.stats.map((s) => (

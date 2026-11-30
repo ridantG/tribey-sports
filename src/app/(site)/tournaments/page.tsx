@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, MapPin, Trophy } from "lucide-react";
+import { CalendarDays, MapPin, Plus, Trophy } from "lucide-react";
 import { Card, btn } from "@/components/ui";
 import StatusBadge from "@/components/tournaments/StatusBadge";
 import { COLLEGE, tournaments } from "@/lib/tournament-data";
@@ -7,9 +7,14 @@ import { COLLEGE, tournaments } from "@/lib/tournament-data";
 export default function TournamentsPage() {
   return (
     <div className="space-y-4 py-4">
-      <div>
-        <div className="text-[11px] font-bold tracking-wide text-brand-orange uppercase">{COLLEGE} • Campus Athletics</div>
-        <h1 className="mt-1 text-3xl font-semibold text-brand-navy">Tournaments</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-bold tracking-wide text-brand-orange uppercase">{COLLEGE} • Campus Athletics</div>
+          <h1 className="mt-1 text-3xl font-semibold text-brand-navy">Tournaments</h1>
+        </div>
+        <Link href="/tournaments/host" className={btn("accent", "sm")}>
+          <Plus size={13} /> Host a tournament
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -51,9 +56,9 @@ export default function TournamentsPage() {
                   {t.status === "open" && (
                     <Link href={`/tournaments/${t.id}/register`} className={btn("accent", "sm")}>Register Team</Link>
                   )}
-                  <Link href={`/tournaments/${t.id}/participant`} className={btn("primary", "sm")}>Participant View</Link>
-                  <Link href={`/tournaments/${t.id}/players`} className={btn("soft", "sm")}>Players &amp; Stats</Link>
-                  <Link href={`/tournaments/${t.id}/organiser`} className={btn("soft", "sm")}>Organiser View</Link>
+                  <Link href={`/tournaments/${t.id}/participant`} className={btn("primary", "sm")}>Player Hub</Link>
+                  <Link href={`/tournaments/${t.id}/fixtures`} className={btn("soft", "sm")}>Fixtures</Link>
+                  <Link href={`/tournaments/${t.id}/organiser`} className={btn("soft", "sm")}>Director Console</Link>
                 </div>
               </div>
             </Card>
