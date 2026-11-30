@@ -11,17 +11,16 @@ const statusTone = { approved: "green", pending: "soft", rejected: "neutral" } a
 type Props = {
   teams: Team[];
   full: boolean;
-  /** Registrations closed: draw is fixed, only payment can change. */
+  /** Registrations closed: the draw is fixed, approvals are read-only. */
   locked: boolean;
   onStatus: (id: string, status: TeamStatus) => void;
-  onTogglePaid: (id: string) => void;
 };
 
-export default function RegistrationsTable({ teams, full, locked, onStatus, onTogglePaid }: Props) {
+export default function RegistrationsTable({ teams, full, locked, onStatus }: Props) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [open, setOpen] = useState<string | null>(null);
   const shown = filter === "All" ? teams : teams.filter((t) => t.status === filter.toLowerCase());
-  const cols = locked ? 5 : 6;
+  const cols = locked ? 4 : 5;
 
   return (
     <Card className="p-4">
@@ -47,7 +46,6 @@ export default function RegistrationsTable({ teams, full, locked, onStatus, onTo
               <th className="py-2 font-semibold">Team</th>
               <th className="py-2 font-semibold">Captain</th>
               <th className="py-2 font-semibold">Squad</th>
-              <th className="py-2 font-semibold">Fee</th>
               <th className="py-2 font-semibold">Status</th>
               {!locked && <th className="py-2 text-right font-semibold">Actions</th>}
             </tr>
@@ -75,11 +73,6 @@ export default function RegistrationsTable({ teams, full, locked, onStatus, onTo
                         className="flex items-center gap-0.5 font-medium text-slate-700 hover:text-brand-orange"
                       >
                         {t.players.length} players <ChevronRight size={12} className={expanded ? "rotate-90" : ""} />
-                      </button>
-                    </td>
-                    <td className="py-2.5 pr-3">
-                      <button type="button" onClick={() => onTogglePaid(t.id)} title="Toggle payment status">
-                        <Badge tone={t.paid ? "green" : "soft"}>{t.paid ? "Paid" : "Unpaid"}</Badge>
                       </button>
                     </td>
                     <td className="py-2.5 pr-3">

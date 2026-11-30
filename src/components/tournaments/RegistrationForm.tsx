@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarClock, CircleCheck, IndianRupee, Minus, Plus, Trophy, TriangleAlert, Users } from "lucide-react";
+import { CalendarClock, CircleCheck, Minus, Plus, Trophy, TriangleAlert, Users } from "lucide-react";
 import { Badge, Button, Card, Field, btn, fieldClass } from "@/components/ui";
 import { normRoll, registrationErrors } from "@/lib/registration";
 import type { Team } from "@/lib/tournament-data";
@@ -48,7 +48,6 @@ export default function RegistrationForm() {
       email: get("email"),
       players,
       status: "pending",
-      paid: false,
     };
     update((d) => ({ teams: [...d.teams, team], myPlayerId: team.captainId }));
     setDone(team);
@@ -61,8 +60,8 @@ export default function RegistrationForm() {
         <CircleCheck size={40} className="mx-auto text-emerald-600" />
         <h2 className="mt-3 text-xl font-semibold text-slate-900">Registration submitted!</h2>
         <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
-          <b>{done.name}</b> ({done.players.length} players) is pending organiser approval. Once approved you&apos;ll get a payment link for the ₹
-          {t.entryFee.toLocaleString("en-IN")} entry fee, and every player gets a stats profile.
+          <b>{done.name}</b> ({done.players.length} players) is pending approval by the {t.organiser}. Bring your college IDs to the
+          pitch desk on matchday — every player gets a stats profile once you&apos;re approved.
         </p>
         <div className="mt-4 flex justify-center gap-2">
           <Link href={`${base}/participant`} className={`${btn("primary", "sm")} py-2!`}>
@@ -208,10 +207,7 @@ export default function RegistrationForm() {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-            <div>
-              <div className="text-[10px] text-slate-500">Entry fee (pay after approval)</div>
-              <div className="text-2xl leading-none font-semibold text-slate-900">₹{t.entryFee.toLocaleString("en-IN")}</div>
-            </div>
+            <p className="text-[11px] text-slate-500">Free for {t.college} students • approved by the {t.organiser}</p>
             <Button variant="accent">{slotsLeft === 0 ? "Join waitlist" : "Submit registration"}</Button>
           </div>
         </form>
@@ -222,8 +218,7 @@ export default function RegistrationForm() {
   const facts = [
     { icon: CalendarClock, label: "Registration closes", value: t.closes },
     { icon: Users, label: "Slots left", value: `${slotsLeft} of ${t.slots} teams` },
-    { icon: IndianRupee, label: "Entry fee", value: `₹${t.entryFee.toLocaleString("en-IN")} per team` },
-    { icon: Trophy, label: "Prize pool", value: t.prize },
+    { icon: Trophy, label: "Awards", value: t.awards },
   ];
 
   return (

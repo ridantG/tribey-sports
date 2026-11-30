@@ -30,6 +30,3 @@ export function capacity(o: { matches: number; pitches: number; matchMins: numbe
   const needed = Math.ceil(o.matches / Math.max(1, o.pitches)) * (o.matchMins + o.bufferMins);
   return { days: Math.max(0, days), needed, available, fits: available > 0 && needed <= available };
 }
-
-/** Podium payout: 60 / 30 / 10 of the prize pool, rounded to the rupee. */
-export const payouts = (prize: number) => [0.6, 0.3, 0.1].map((x) => Math.round(prize * x));

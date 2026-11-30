@@ -2,20 +2,23 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Activity, ArrowLeft, ArrowRight, Check, CircleCheck, Goal, LayoutGrid, Minus, Plus, Rocket, Timer, TriangleAlert, Trophy, Volleyball, Zap } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, Check, CircleCheck, Goal, Minus, Plus, Rocket, Timer, TriangleAlert, Trophy, Volleyball, Zap } from "lucide-react";
 import { Button, Card, CardHeader, Field, fieldClass } from "@/components/ui";
-import { capacity, formatError, matchCount, payouts, type Format } from "@/lib/host";
-import { tournaments } from "@/lib/tournament-data";
+import { capacity, formatError, matchCount, type Format } from "@/lib/host";
 import { ConsoleFrame, SideCard } from "./Console";
+import { hubNav } from "./hubNav";
 
 const sports = [
-  { name: "Football 7v7", note: "Turf • 2 × 20 min halves", icon: Goal, squad: [7, 10], mins: 40 },
-  { name: "Basketball 3x3", note: "Half court • first to 21", icon: Trophy, squad: [3, 4], mins: 10 },
-  { name: "Box Cricket 6v6", note: "Indoor cage • 6 overs", icon: Activity, squad: [6, 8], mins: 45 },
-  { name: "Pickleball Doubles", note: "Games to 11 • best of 3", icon: Volleyball, squad: [2, 2], mins: 30 },
-  { name: "Badminton Doubles", note: "Rally to 21 • best of 3", icon: Zap, squad: [2, 3], mins: 30 },
-  { name: "Padel", note: "Glass court • golden point", icon: Timer, squad: [2, 2], mins: 45 },
+  { name: "Football 7v7", note: "Campus ground • 2 × 20 min halves", icon: Goal, squad: [7, 10], mins: 40 },
+  { name: "Cricket T10", note: "Main ground • 10 overs a side", icon: Activity, squad: [11, 15], mins: 90 },
+  { name: "Basketball 5v5", note: "Indoor court • 4 × 8 min quarters", icon: Trophy, squad: [5, 10], mins: 40 },
+  { name: "Volleyball", note: "Best of 3 sets to 25", icon: Volleyball, squad: [6, 9], mins: 45 },
+  { name: "Badminton Doubles", note: "Sports complex • best of 3", icon: Zap, squad: [2, 3], mins: 30 },
+  { name: "Table Tennis", note: "Singles • best of 5 games", icon: Timer, squad: [1, 2], mins: 20 },
 ] as const;
+
+const entrants = ["Departments", "Hostels", "Year batches", "Open to all students"];
+const eligibility = ["All years (UG & PG)", "Undergraduates only", "Postgraduates only", "First-years only (Freshers' Cup)"];
 
 const formats: { id: Format; name: string; note: string }[] = [
   { id: "groups", name: "Group Stage + Knockout", note: "Groups of 4, top 2 advance. Every squad plays at least 3 matches." },
@@ -27,14 +30,15 @@ const initial = {
   sport: "Football 7v7",
   name: "",
   tagline: "",
+  organiser: "Sports Council",
   hotline: "",
   start: "",
   end: "",
   from: "16:00",
   to: "22:30",
   squads: 16,
-  fee: 1400,
-  prize: 25000,
+  entrants: entrants[0],
+  awards: "Trophy, medals & certificates",
   format: "groups" as Format,
   venue: "",
   pitches: 2,
@@ -42,7 +46,7 @@ const initial = {
   bufferMins: 10,
   squadMin: 7,
   squadMax: 10,
-  age: "Open",
+  eligible: eligibility[0],
   idCheck: true,
   medical: true,
   yellowBan: 2,
@@ -51,9 +55,8 @@ const initial = {
 };
 type Draft = typeof initial;
 
-const steps = ["Basics & Sport", "Format & Venue", "Rules & KYC", "Publish"];
-const storageKey = "tribey:host-draft:v1";
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const steps = ["Basics & Sport", "Format & Venue", "Rules & Eligibility", "Publish"];
+const storageKey = "tribey:host-draft:v2";
 
 export default function HostWizard() {
   const [d, setD] = useState(initial);
@@ -80,11 +83,11 @@ export default function HostWizard() {
 
   const matches = formatError(d.format, d.squads) ? 0 : matchCount(d.format, d.squads);
   const cap = capacity({ matches, pitches: d.pitches, matchMins: d.matchMins, bufferMins: d.bufferMins, start: d.start, end: d.end, from: d.from, to: d.to });
-  const gross = d.squads * d.fee;
 
   const errors = [
     [
       d.name.trim().length < 4 && "Give the tournament a name (at least 4 characters).",
+      !d.organiser.trim() && "Add the organising body (council, club or department).",
       (!d.start || !d.end) && "Pick the start and end dates.",
       d.start && d.end && d.end < d.start && "The end date is before the start date.",
       d.to <= d.from && "The daily play window must end after it starts.",
@@ -101,15 +104,10 @@ export default function HostWizard() {
   const ready = errors.filter((e) => e.length === 0).length;
   const canPublish = errors.every((e) => e.length === 0);
 
-  const nav = [
-    { href: "/tournaments", label: "All tournaments", icon: <LayoutGrid size={15} /> },
-    ...tournaments.map((t) => ({ href: `/tournaments/${t.id}/organiser`, label: t.name, icon: <Trophy size={15} /> })),
-    { href: "/tournaments/host", label: "Host a tournament", icon: <Plus size={15} /> },
-  ];
 
   return (
     <ConsoleFrame
-      nav={nav}
+      nav={hubNav()}
       footer={<SideCard title="Draft" sub={d.name || "Untitled tournament"} status={d.published ? "Live" : undefined} />}
       top={
         <>
@@ -130,13 +128,13 @@ export default function HostWizard() {
     >
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">{["Basics & Sport Discipline", "Format Architecture & Pitch Scheduling", "Roster Governance & Fair Play Rules", "Review & Publish"][step]}</h1>
+          <h1 className="text-xl font-semibold text-slate-900">{["Basics & Sport Discipline", "Format Architecture & Pitch Scheduling", "Eligibility & Fair Play Rules", "Review & Publish"][step]}</h1>
           <p className="text-xs text-slate-500">
             {
               [
-                "Sport, identity, schedule windows, team pricing and prize distribution.",
+                "Sport, organiser, schedule windows, slots and awards.",
                 "Bracket structure, venue and pitch allocation, match timing.",
-                "Squad eligibility, player verification and the disciplinary code.",
+                "Who can play, college ID checks and the disciplinary code.",
                 "Check every setting, then open registrations.",
               ][step]
             }
@@ -199,13 +197,16 @@ export default function HostWizard() {
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <div className="md:col-span-2">
                     <Field label="Official tournament name">
-                      <input value={d.name} onChange={(e) => set("name", e.target.value)} maxLength={60} placeholder="e.g. Inter-Department Monsoon Cup" className={fieldClass} />
+                      <input value={d.name} onChange={(e) => set("name", e.target.value)} maxLength={60} placeholder="e.g. Inter-Department Football Cup" className={fieldClass} />
                     </Field>
                   </div>
-                  <Field label="Tagline / edition">
-                    <input value={d.tagline} onChange={(e) => set("tagline", e.target.value)} maxLength={60} placeholder="Season 4" className={fieldClass} />
+                  <Field label="Organising body">
+                    <input value={d.organiser} onChange={(e) => set("organiser", e.target.value)} maxLength={60} placeholder="Sports Council / Football Club" className={fieldClass} />
                   </Field>
-                  <Field label="Captains' hotline (WhatsApp)">
+                  <Field label="Edition">
+                    <input value={d.tagline} onChange={(e) => set("tagline", e.target.value)} maxLength={60} placeholder="2026–27 season" className={fieldClass} />
+                  </Field>
+                  <Field label="Sports secretary contact">
                     <input value={d.hotline} onChange={(e) => set("hotline", e.target.value)} type="tel" autoComplete="tel" placeholder="+91 98XXX XXXXX" className={fieldClass} />
                   </Field>
                 </div>
@@ -228,29 +229,23 @@ export default function HostWizard() {
                 </div>
               </Section>
 
-              <Section n={4} title="Slots, Fees & Prize Distribution">
+              <Section n={4} title="Slots & Awards">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                  <Field label="Squads capacity">
+                  <Field label="Team slots">
                     <Stepper value={d.squads} onChange={(v) => set("squads", v)} min={2} max={64} />
                   </Field>
-                  <Field label="Squad entry fee (₹)">
-                    <input type="number" min={0} step={100} value={d.fee} onChange={(e) => set("fee", Math.max(0, +e.target.value))} className={fieldClass} />
+                  <Field label="Teams represent">
+                    <select value={d.entrants} onChange={(e) => set("entrants", e.target.value)} className={fieldClass}>
+                      {entrants.map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>
                   </Field>
-                  <Field label="Guaranteed prize pool (₹)">
-                    <input type="number" min={0} step={1000} value={d.prize} onChange={(e) => set("prize", Math.max(0, +e.target.value))} className={fieldClass} />
+                  <Field label="Awards">
+                    <input value={d.awards} onChange={(e) => set("awards", e.target.value)} maxLength={80} className={fieldClass} />
                   </Field>
                 </div>
-                <p className="mt-2 text-[11px] text-slate-500">
-                  Gross purse {inr(gross)} • {gross ? Math.round((d.prize / gross) * 100) : 0}% allocated to the podium
-                </p>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  {payouts(d.prize).map((amt, i) => (
-                    <div key={i} className={`rounded-lg border p-3 ${i === 0 ? "border-amber-200 bg-amber-50/60" : "border-slate-100"}`}>
-                      <div className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">{["Champions", "Runners-up", "3rd place"][i]}</div>
-                      <div className="text-sm font-bold text-slate-900">{inr(amt)}</div>
-                    </div>
-                  ))}
-                </div>
+                <p className="mt-2 text-[11px] text-slate-500">Free to enter for students. Awards are presented at the closing ceremony.</p>
               </Section>
             </>
           )}
@@ -285,7 +280,7 @@ export default function HostWizard() {
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <div className="md:col-span-2">
                     <Field label="Venue">
-                      <input value={d.venue} onChange={(e) => set("venue", e.target.value)} placeholder="e.g. KickOff Arena HSR" className={fieldClass} />
+                      <input value={d.venue} onChange={(e) => set("venue", e.target.value)} placeholder="e.g. Main Campus Ground" className={fieldClass} />
                     </Field>
                   </div>
                   <Field label="Pitches / courts in use">
@@ -312,9 +307,9 @@ export default function HostWizard() {
                   <Field label="Max squad size">
                     <Stepper value={d.squadMax} onChange={(v) => set("squadMax", v)} min={1} max={30} />
                   </Field>
-                  <Field label="Age bracket">
-                    <select value={d.age} onChange={(e) => set("age", e.target.value)} className={fieldClass}>
-                      {["Open", "Under-19", "Under-23", "Under-28", "Veterans 35+"].map((a) => (
+                  <Field label="Who can play">
+                    <select value={d.eligible} onChange={(e) => set("eligible", e.target.value)} className={fieldClass}>
+                      {eligibility.map((a) => (
                         <option key={a}>{a}</option>
                       ))}
                     </select>
@@ -322,10 +317,10 @@ export default function HostWizard() {
                 </div>
               </Section>
 
-              <Section n={2} title="KYC & Player Verification">
+              <Section n={2} title="Student Verification">
                 <div className="space-y-2">
-                  <Toggle checked={d.idCheck} onChange={(v) => set("idCheck", v)} title="Student / government ID check at the pitch desk" sub="Every player is verified against their registered ID before warm-up." />
-                  <Toggle checked={d.medical} onChange={(v) => set("medical", v)} title="Captain liability & medical consent" sub="Captains sign off that the squad is fit to play and accepts the code of conduct." />
+                  <Toggle checked={d.idCheck} onChange={(v) => set("idCheck", v)} title="College ID check at the pitch desk" sub="Every player shows their college ID card; the roll number must match the registered squad." />
+                  <Toggle checked={d.medical} onChange={(v) => set("medical", v)} title="Medical fitness & code of conduct" sub="Captains confirm every player is fit to play and accepts the college sports code of conduct." />
                 </div>
               </Section>
 
@@ -378,14 +373,15 @@ export default function HostWizard() {
                   <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-xs sm:grid-cols-2">
                     {[
                       ["Tournament", `${d.name || "—"}${d.tagline ? ` • ${d.tagline}` : ""}`],
+                      ["Organiser", d.organiser || "—"],
                       ["Sport", d.sport],
                       ["Dates", d.start && d.end ? `${d.start} → ${d.end} • ${d.from}–${d.to}` : "—"],
                       ["Venue", `${d.venue || "—"} • ${d.pitches} pitch${d.pitches > 1 ? "es" : ""}`],
                       ["Format", `${formats.find((f) => f.id === d.format)!.name} • ${matches || "—"} matches`],
-                      ["Squads", `${d.squads} × ${d.squadMin}–${d.squadMax} players • ${d.age}`],
-                      ["Entry fee", `${inr(d.fee)} per squad`],
-                      ["Prize pool", `${inr(d.prize)} (${payouts(d.prize).map(inr).join(" / ")})`],
-                      ["Verification", [d.idCheck && "ID check", d.medical && "Medical consent"].filter(Boolean).join(" • ") || "None"],
+                      ["Teams", `${d.squads} ${d.entrants === entrants[3] ? "teams" : d.entrants.toLowerCase()} × ${d.squadMin}–${d.squadMax} players`],
+                      ["Who can play", d.eligible],
+                      ["Awards", d.awards || "—"],
+                      ["Verification", [d.idCheck && "College ID check", d.medical && "Fitness consent"].filter(Boolean).join(" • ") || "None"],
                       ["Discipline", `${d.yellowBan} yellows = ban • walkover after ${d.walkover} min`],
                     ].map(([k, v]) => (
                       <div key={k} className="border-b border-slate-100 pb-2">
@@ -415,9 +411,9 @@ export default function HostWizard() {
             <CardHeader title="Configuration Audit" action={<span className="text-[10px] font-semibold text-slate-500">{ready}/3 ready</span>} />
             <ul className="mt-3 space-y-2">
               {[
-                ["Basics & Sport", `${d.squads} squads • ${d.sport} • ${inr(d.prize)}`],
+                ["Basics & Sport", `${d.squads} teams • ${d.sport} • ${d.organiser || "No organiser"}`],
                 ["Format & Venue", `${d.venue || "No venue"} • ${matches || "?"} matches`],
-                ["Rules & KYC", `${d.squadMin}–${d.squadMax} players • ${d.age}`],
+                ["Rules & Eligibility", `${d.squadMin}–${d.squadMax} players • ${d.eligible}`],
               ].map(([title, sub], i) => (
                 <li key={title} className="flex items-start gap-2.5 rounded-lg bg-slate-50/70 px-3 py-2">
                   <span className={`mt-0.5 flex h-4 w-4 items-center justify-center rounded-full ${errors[i].length ? "bg-amber-100 text-amber-700" : "bg-emerald-500 text-white"}`}>

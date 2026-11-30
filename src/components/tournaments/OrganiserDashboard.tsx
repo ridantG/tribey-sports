@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarClock, ChevronRight, IndianRupee, Link2, Megaphone, RotateCcw, Swords, Users } from "lucide-react";
+import { CalendarClock, ChevronRight, GraduationCap, Link2, Megaphone, RotateCcw, Swords, Users } from "lucide-react";
 import { Button, Card, CardHeader, Segmented, StatTile } from "@/components/ui";
 import type { Team } from "@/lib/tournament-data";
 import Announcements from "./Announcements";
@@ -22,8 +22,8 @@ export default function OrganiserDashboard() {
 
   const approved = t.teams.filter((x) => x.status === "approved");
   const pending = t.teams.filter((x) => x.status === "pending").length;
-  const billable = t.teams.filter((x) => x.status !== "rejected");
-  const paid = billable.filter((x) => x.paid).length;
+  const students = approved.flatMap((x) => x.players);
+  const departments = new Set(approved.map((x) => x.department)).size;
   const played = slots.filter((s) => s.m.score).length;
   const todayDone = today.filter((s) => s.m.score).length;
   const shown = today.filter((s) => view === "all" || (view === "done") === !!s.m.score);
@@ -44,7 +44,7 @@ export default function OrganiserDashboard() {
       <PageHeader
         eyebrow={`${t.college} • ${t.sport}`}
         title="Overview"
-        sub={`${t.dates} • ${t.venue} • ${t.prize}`}
+        sub={`${t.dates} • ${t.venue} • ${t.awards}`}
         actions={
           <>
             <Button variant="outline" size="sm" onClick={copyLink}>
@@ -68,7 +68,7 @@ export default function OrganiserDashboard() {
           icon={<Users size={14} />}
           value={approved.length}
           unit={`/ ${t.slots}`}
-          note={`${pending} pending • ${approved.reduce((n, x) => n + x.players.length, 0)} players`}
+          note={`${pending} pending approval • closes ${t.closes}`}
           progress={approved.length / t.slots}
           bar="bg-emerald-500"
         />
@@ -90,12 +90,15 @@ export default function OrganiserDashboard() {
           progress={today.length ? todayDone / today.length : 0}
         />
         <StatTile
-          label="Fees Collected"
-          icon={<IndianRupee size={14} />}
-          value={`₹${(paid * t.entryFee).toLocaleString("en-IN")}`}
-          note={`${paid} of ${billable.length} teams paid • ₹${t.entryFee.toLocaleString("en-IN")} each`}
-          progress={paid / Math.max(1, billable.length)}
-          bar="bg-amber-500"
+          label="Students Playing"
+          icon={<GraduationCap size={14} />}
+          value={students.length}
+          unit="students"
+          note={
+            students.length
+              ? `${departments} departments • years ${Math.min(...students.map((p) => p.year))}–${Math.max(...students.map((p) => p.year))}`
+              : "No approved squads yet"
+          }
         />
       </div>
 
@@ -192,7 +195,6 @@ export default function OrganiserDashboard() {
           full={approved.length >= t.slots}
           locked={t.status !== "open"}
           onStatus={(id, status) => patchTeam(id, () => ({ status }))}
-          onTogglePaid={(id) => patchTeam(id, (x) => ({ paid: !x.paid }))}
         />
       </div>
 

@@ -165,59 +165,6 @@ export function SectionHeader({ title, icon, action }: { title: string; icon?: R
   );
 }
 
-export function Stat({ label, value, unit, accent = false }: { label: string; value: string; unit?: string; accent?: boolean }) {
-  return (
-    <div className={`rounded-xl border p-3 ${accent ? "border-brand-orange/10 bg-brand-orange/10" : "border-slate-100 bg-white"}`}>
-      <div className={`text-[10px] font-semibold tracking-wide uppercase ${accent ? "text-brand-orange" : "text-slate-500"}`}>
-        {label}
-      </div>
-      <div className={`mt-1 text-2xl leading-tight font-semibold ${accent ? "text-brand-orange" : "text-slate-900"}`}>
-        {value}
-        {unit && <span className="ml-1 text-xs font-normal text-slate-500">{unit}</span>}
-      </div>
-    </div>
-  );
-}
-
-const avatarTones = [
-  "bg-brand-orange text-white",
-  "bg-slate-700 text-white",
-  "bg-orange-200 text-brand-orange",
-  "bg-slate-200 text-slate-600",
-];
-
-export function AvatarStack({ initials, more }: { initials: string[]; more?: string }) {
-  return (
-    <div className="flex items-center -space-x-1">
-      {initials.map((i, n) => (
-        <div
-          key={i}
-          className={`flex h-6 w-6 items-center justify-center rounded-full text-[9px] font-bold ring-2 ring-white ${avatarTones[n % avatarTones.length]}`}
-        >
-          {i}
-        </div>
-      ))}
-      {more && (
-        <div className="flex h-6 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[9px] font-bold text-slate-600 ring-2 ring-white">
-          {more}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Tiny filled line chart; `points` are 0–100 heights. */
-export function AreaChart({ points, className = "h-24" }: { points: number[]; className?: string }) {
-  const step = 100 / (points.length - 1);
-  const line = points.map((p, i) => `${i ? "L" : "M"}${(i * step).toFixed(2)},${100 - p}`).join(" ");
-  return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={`w-full text-brand-orange ${className}`} aria-hidden>
-      <path d={`${line} L100,100 L0,100 Z`} fill="currentColor" fillOpacity=".12" />
-      <path d={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
 export const fieldClass =
   "mt-1 w-full rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-900 outline-hidden focus:ring-2 focus:ring-brand-orange/40";
 

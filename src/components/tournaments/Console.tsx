@@ -25,7 +25,7 @@ export function ConsoleFrame({ nav, footer, top, children }: { nav: NavItem[]; f
           </span>
           <span>
             <span className="block text-sm leading-tight font-semibold text-slate-900">Tribey</span>
-            <span className="block text-[10px] text-slate-500">Director Console</span>
+            <span className="block text-[10px] text-slate-500">College Sports Console</span>
           </span>
         </Link>
         <div className="hidden px-5 pt-2 pb-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase lg:block">Tournaments</div>

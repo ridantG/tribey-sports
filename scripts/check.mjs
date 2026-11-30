@@ -4,7 +4,7 @@ import { buildBracket, setResult, roundName } from "../src/lib/bracket.ts";
 import { playerRecords, leaders, matchKey } from "../src/lib/stats.ts";
 import { roundRobin, groupMatches, standings, groupSeeds, matchday } from "../src/lib/groups.ts";
 import { registrationErrors } from "../src/lib/registration.ts";
-import { formatError, matchCount, capacity, payouts } from "../src/lib/host.ts";
+import { formatError, matchCount, capacity } from "../src/lib/host.ts";
 
 const seeds = ["A", "B", "C", "D", "E", "F", "G", "H"];
 
@@ -112,6 +112,5 @@ const cap = { matches: 31, pitches: 2, matchMins: 40, bufferMins: 10, start: "20
 assert.deepEqual(capacity(cap), { days: 2, needed: 16 * 50, available: 2 * 390, fits: false });
 assert.equal(capacity({ ...cap, pitches: 3 }).fits, true); // 11 slots × 50 = 550 ≤ 780
 assert.equal(capacity({ ...cap, end: "2026-12-04" }).fits, false); // end before start
-assert.deepEqual(payouts(35000), [21000, 10500, 3500]);
 
 console.log("bracket + stats + groups + registration + host checks passed");

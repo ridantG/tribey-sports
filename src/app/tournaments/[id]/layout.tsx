@@ -29,7 +29,7 @@ export default async function TournamentLayout({ params, children }: LayoutProps
         footer={
           <>
             <SideCard title={t.venue} sub={`${t.pitches} pitch${t.pitches > 1 ? "es" : ""} • ${t.dates}`} status={t.status === "completed" ? undefined : "Active"} />
-            <SideCard title="Host a tournament" sub="Format, venue, rules & KYC in 4 steps">
+            <SideCard title="Host a tournament" sub="Format, venue, rules & eligibility in 4 steps">
               <Link
                 href="/tournaments/host"
                 className="mt-2 flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-1.5 text-[11px] font-semibold text-slate-700 hover:border-slate-300"

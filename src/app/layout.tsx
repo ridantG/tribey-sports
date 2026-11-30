@@ -6,7 +6,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Tribey Sports",
-  description: "Campus sports, turfs, run clubs and tournaments",
+  description: "College sports tournaments: fixtures, standings and player stats",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

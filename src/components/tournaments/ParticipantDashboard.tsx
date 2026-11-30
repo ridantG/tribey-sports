@@ -120,7 +120,7 @@ export default function ParticipantDashboard() {
             <Card className="p-4">
               <CardHeader
                 title="Matchday Squad"
-                sub={`${myTeam.players.length} / ${t.teamSize[1]} players • entry ₹${t.entryFee.toLocaleString("en-IN")} ${myTeam.paid ? "paid" : "due"}`}
+                sub={`${myTeam.department} • ${myTeam.players.length} / ${t.teamSize[1]} players`}
                 action={
                   <Badge tone={myTeam.status === "approved" ? "green" : "soft"} className="capitalize">
                     {myTeam.status === "approved" ? "Verified" : myTeam.status}

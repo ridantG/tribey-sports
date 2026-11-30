@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { buildBracket, type Results, type Score } from "./bracket";
 import { groupMatches, groupSeeds, standings } from "./groups";
 import { groupKey, matchKey } from "./stats";
-import { img } from "./mock-data";
+
+const img = (id: string, w = 800) => `https://images.unsplash.com/photo-${id}?w=${w}&q=70&auto=format&fit=crop`;
 
 export type TeamStatus = "approved" | "pending" | "rejected";
 
@@ -26,7 +27,6 @@ export type Team = {
   email: string;
   players: Player[];
   status: TeamStatus;
-  paid: boolean;
 };
 
 /** First stat is the scoring stat (goals / points) — it must add up to the team score. */
@@ -53,8 +53,7 @@ export type Tournament = {
   slots: number; // team capacity; without groups it is the bracket size (power of two)
   pitches: number;
   teamSize: [min: number, max: number];
-  entryFee: number; // per team, ₹
-  prize: string;
+  awards: string;
   photo: string;
   rules: RuleSection[];
   positions: string[];
@@ -78,7 +77,7 @@ export const COLLEGE = "State Tech University";
 const FIRST = ["Aarav", "Ananya", "Vihaan", "Diya", "Ishaan", "Meera", "Rohan", "Sara", "Kunal", "Riya", "Aditya", "Tara", "Nikhil", "Naina", "Varun", "Isha", "Siddharth", "Kavya", "Dhruv", "Zoya", "Yash", "Pranav", "Harsh", "Ayaan", "Karan", "Manav", "Reyansh", "Neha"];
 const LAST = ["Sharma", "Verma", "Iyer", "Nair", "Reddy", "Gupta", "Mehta", "Rao", "Kapoor", "Singh", "Das", "Joshi", "Patel", "Menon", "Bose"];
 
-type TeamSeed = { id: string; name: string; department: string; code: string; status?: TeamStatus; paid?: boolean; names?: string[] };
+type TeamSeed = { id: string; name: string; department: string; code: string; status?: TeamStatus; names?: string[] };
 
 function makeTeam(seed: TeamSeed, n: number, size: number, positions: string[]): Team {
   const players = Array.from({ length: size }, (_, i) => {
@@ -101,7 +100,6 @@ function makeTeam(seed: TeamSeed, n: number, size: number, positions: string[]):
     email: `${seed.id}@statetech.edu`,
     players,
     status: seed.status ?? "approved",
-    paid: seed.paid ?? true,
   };
 }
 
@@ -123,8 +121,8 @@ const footballSeeds: TeamSeed[] = [
   { id: "pharma-panthers", name: "Pharma Panthers", department: "Pharmacy", code: "PS" },
   { id: "aero-avengers", name: "Aero Avengers", department: "Aerospace Engg.", code: "AE" },
   { id: "econ-eagles", name: "Econ Eagles", department: "Economics", code: "EC" },
-  { id: "hostel-h4", name: "Hostel 4 Hawks", department: "Hostel 4", code: "PH", status: "pending", paid: false },
-  { id: "alumni-xi", name: "Alumni XI", department: "Alumni (not eligible)", code: "AL", status: "rejected", paid: false },
+  { id: "hostel-h4", name: "Hostel 4 Hawks", department: "Hostel 4", code: "PH", status: "pending" },
+  { id: "alumni-xi", name: "Alumni XI", department: "Alumni (not eligible)", code: "AL", status: "rejected" },
 ];
 const footballTeams = footballSeeds.map((s, n) => makeTeam(s, n, 8, footballPositions));
 const footballGroups = [0, 4, 8, 12].map((i) => footballSeeds.slice(i, i + 4).map((s) => s.id));
@@ -181,9 +179,9 @@ const hoopsPositions = ["Guard", "Forward", "Center", "Guard"];
 const hoopsSeeds: TeamSeed[] = [
   { id: "dunk-dynasty", name: "Dunk Dynasty", department: "Mechanical Engg.", code: "ME" },
   { id: "court-kings", name: "Court Kings", department: "Business School", code: "MB" },
-  { id: "net-ninjas", name: "Net Ninjas", department: "Computer Science", code: "CS", paid: false },
+  { id: "net-ninjas", name: "Net Ninjas", department: "Computer Science", code: "CS" },
   { id: "arch-ballers", name: "Arch Ballers", department: "Architecture", code: "AR" },
-  { id: "rim-rockers", name: "Rim Rockers", department: "Life Sciences", code: "BT", status: "pending", paid: false },
+  { id: "rim-rockers", name: "Rim Rockers", department: "Life Sciences", code: "BT", status: "pending" },
   { id: "buzzer-beaters", name: "Buzzer Beaters", department: "School of Law", code: "LW", status: "pending" },
 ];
 
@@ -204,14 +202,13 @@ export const tournaments: Tournament[] = [
     sport: "Football 7v7",
     status: "live",
     organiser: "Campus Rec Sports Council",
-    venue: "KickOff Arena HSR",
+    venue: "Main Campus Ground",
     pitches: 2,
     dates: "Nov 29 – Dec 1, 2026",
     closes: "Nov 24, 2026",
     slots: 16,
     teamSize: [7, 10],
-    entryFee: 1400,
-    prize: "₹25,000 + Trophy",
+    awards: "Inter-Department Trophy, medals & certificates",
     photo: img("1431324155629-1a6deb1dec8d"),
     rules: [
       eligibility(7, 10),
@@ -267,14 +264,13 @@ export const tournaments: Tournament[] = [
     sport: "Basketball",
     status: "open",
     organiser: "Hoops Society",
-    venue: "Velocity Arena, Court 2",
+    venue: "Indoor Sports Complex, Court 2",
     pitches: 1,
     dates: "Dec 19 – 20, 2026",
     closes: "Dec 15, 2026",
     slots: 8,
     teamSize: [3, 4],
-    entryFee: 600,
-    prize: "₹10,000 + Jerseys",
+    awards: "Champions' jerseys, medals & certificates",
     photo: img("1546519638-68e109498ffc"),
     rules: [
       eligibility(3, 4),
