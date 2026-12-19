@@ -1,5 +1,5 @@
 import { ShieldCheck } from "lucide-react";
-import { Card } from "@/components/ui";
+import { Badge, Card, labelClass } from "@/components/ui";
 import { PageHeader } from "@/components/tournaments/Console";
 import PrintButton from "@/components/tournaments/PrintButton";
 import { loadTournament } from "@/lib/tournament-data";
@@ -15,10 +15,10 @@ export default async function Page({ params }: PageProps<"/tournaments/[id]/rule
         actions={<PrintButton />}
       />
 
-      <Card className="mb-4 flex flex-wrap items-center justify-between gap-3 p-4">
+      <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
         <span className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-control bg-success-soft text-success">
-            <ShieldCheck size={16} />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-success-soft text-success">
+            <ShieldCheck size={20} />
           </span>
           <span>
             <span className="block text-sm font-semibold text-ink">Sanctioned by the {t.organiser}</span>
@@ -27,19 +27,21 @@ export default async function Page({ params }: PageProps<"/tournaments/[id]/rule
             </span>
           </span>
         </span>
-        <span className="rounded-chip bg-well-strong px-2 py-1 font-mono text-xs text-muted">DOC: {t.id.toUpperCase()}</span>
+        <Badge tone="neutral" className="font-mono">
+          DOC: {t.id.toUpperCase()}
+        </Badge>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
         {t.rules.map((section, i) => (
-          <Card key={section.title} className="p-4">
-            <div className="text-label font-semibold text-subtle uppercase">Section {i + 1}.0</div>
-            <h2 className="text-sm font-semibold text-ink">{section.title}</h2>
-            <div className="mt-3 space-y-2">
+          <Card key={section.title} className="p-4 sm:p-6">
+            <div className={labelClass}>Section {i + 1}.0</div>
+            <h2 className="mt-1 font-display text-2xl leading-tight font-bold text-ink">{section.title}</h2>
+            <div className="mt-4 divide-y divide-line-soft">
               {section.items.map(([title, text]) => (
-                <div key={title} className="rounded-control border border-line-soft bg-well p-3">
-                  <h3 className="text-sm font-semibold text-ink">{title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-muted">{text}</p>
+                <div key={title} className="py-3 first:pt-0 last:pb-0">
+                  <h3 className="text-base font-semibold text-ink">{title}</h3>
+                  <p className="mt-1 max-w-prose text-sm leading-relaxed text-body">{text}</p>
                 </div>
               ))}
             </div>
@@ -47,7 +49,7 @@ export default async function Page({ params }: PageProps<"/tournaments/[id]/rule
         ))}
       </div>
 
-      <p className="mt-4 text-center text-xs text-subtle">
+      <p className="mx-auto mt-6 max-w-prose text-center text-sm text-muted">
         Questions or disputes? Raise them with the {t.organiser} at the pitch desk before your match.
       </p>
     </>
