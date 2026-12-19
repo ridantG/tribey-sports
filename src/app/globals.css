@@ -48,7 +48,7 @@
   --color-info-line: #bae6fd;
   --color-info-solid: #0ea5e9;
   /* Champions and leaders */
-  --color-gold: #a16207;
+  --color-gold: #8f5807; /* 5.7:1 on gold-soft, 5.3:1 on warning-muted */
   --color-gold-soft: #fffbeb;
   --color-gold-line: #fde68a;
 

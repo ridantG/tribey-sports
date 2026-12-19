@@ -132,7 +132,7 @@ export function PageHeader({ eyebrow, title, sub, actions }: { eyebrow?: ReactNo
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1.5 text-label font-semibold text-brand uppercase">{eyebrow}</div>}
+        {eyebrow && <div className="mb-1.5 text-label font-semibold text-brand-strong uppercase">{eyebrow}</div>}
         <h1 className="font-display text-display font-bold text-ink sm:text-4xl">{title}</h1>
         {sub && <p className="mt-1.5 max-w-prose text-sm text-muted">{sub}</p>}
       </div>
