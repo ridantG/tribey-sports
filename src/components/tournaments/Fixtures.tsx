@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Ban, CalendarDays, CircleCheck, Goal, Lock, Network, Users } from "lucide-react";
-import { Button, Card, CardHeader, Segmented, StatTile, fieldClass } from "@/components/ui";
+import { Badge, Button, Card, CardHeader, Segmented, StatTile, fieldClass } from "@/components/ui";
 import Bracket from "./Bracket";
 import { PageHeader } from "./Console";
 import { useMatchEditor } from "./MatchRow";
@@ -36,9 +36,7 @@ export default function Fixtures() {
         eyebrow={t.format === "league" ? "Fixtures • Round-robin league" : t.format === "groups" ? "Fixtures • Groups + knockout" : "Fixtures • Knockout"}
         title="Tournament Fixtures & Match Matrix"
         sub={`${t.name} • ${approved.length} squads • ${t.pitches} pitch${t.pitches > 1 ? "es" : ""} at ${t.venue}`}
-        actions={
-<PrintButton label="Print fixtures" />
-        }
+        actions={<PrintButton label="Print fixtures" />}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -90,7 +88,7 @@ export default function Fixtures() {
           title="Championship Knockout Tree"
           sub={groups.length ? `Top 2 of ${groups.length} groups • single elimination` : "Single elimination • approved teams in draw order"}
           action={
-            <span className="flex items-center gap-3 text-xs text-subtle">
+            <span className="flex items-center gap-3 text-xs text-muted">
               <span className="flex items-center gap-1">
                 <span className="h-2 w-2 rounded-full bg-success-solid" /> Advancing
               </span>
@@ -120,9 +118,9 @@ export default function Fixtures() {
               sub={`${list.filter((s) => s.m.score).length} of ${list.length} played`}
               action={
                 lockedGroups && (
-                  <span className="flex items-center gap-1 rounded-chip bg-well-strong px-1.5 py-0.5 text-xs font-semibold text-muted">
-                    <Lock size={11} /> Results final — knockouts underway
-                  </span>
+                  <Badge tone="neutral">
+                    <Lock size={12} /> Results final — knockouts underway
+                  </Badge>
                 )
               }
             />
@@ -157,7 +155,7 @@ function Disqualify({ teams, out, onDisqualify }: { teams: Team[]; out: Team[]; 
           }
         }}
       >
-        <select name="team" required aria-label="Team to disqualify" defaultValue="" className={`${fieldClass} mt-0`}>
+        <select name="team" required aria-label="Team to disqualify" defaultValue="" className={fieldClass}>
           <option value="" disabled>
             Choose team…
           </option>
@@ -167,17 +165,17 @@ function Disqualify({ teams, out, onDisqualify }: { teams: Team[]; out: Team[]; 
             </option>
           ))}
         </select>
-        <input name="reason" maxLength={80} placeholder="Reason (e.g. ineligible player)" aria-label="Reason" className={`${fieldClass} mt-0`} />
-        <Button variant="outline" size="sm" className="py-2!">
-          <Ban size={13} /> Disqualify
+        <input name="reason" maxLength={80} placeholder="Reason (e.g. ineligible player)" aria-label="Reason" className={fieldClass} />
+        <Button variant="outline" size="sm" className="h-10">
+          <Ban /> Disqualify
         </Button>
       </form>
       {out.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {out.map((x) => (
-            <span key={x.id} className="rounded-chip bg-danger-soft px-2 py-1 text-xs font-semibold text-danger">
+            <Badge key={x.id} tone="danger">
               {x.name} • DQ
-            </span>
+            </Badge>
           ))}
         </div>
       )}

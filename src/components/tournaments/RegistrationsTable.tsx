@@ -2,11 +2,11 @@
 
 import { Fragment, useState } from "react";
 import { Check, ChevronRight, ClipboardList, X } from "lucide-react";
-import { Badge, Card, Pill } from "@/components/ui";
+import { Badge, Button, Card, Pill, tableBody, tableHead } from "@/components/ui";
 import type { Team, TeamStatus } from "@/lib/tournament-data";
 
 const filters = ["All", "Pending", "Approved", "Rejected"] as const;
-const statusTone = { approved: "green", pending: "soft", rejected: "neutral" } as const;
+const statusTone = { approved: "success", pending: "warning", rejected: "neutral" } as const;
 
 type Props = {
   teams: Team[];
@@ -25,83 +25,80 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
   return (
     <Card className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 font-semibold text-ink">
-          <ClipboardList size={16} className="text-brand" /> Team Registrations
-        </h3>
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
+          <ClipboardList size={18} className="text-brand" /> Team Registrations
+        </h2>
         {locked && <Badge tone="neutral">Registrations closed — draw locked</Badge>}
       </div>
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
         {filters.map((f) => (
           <Pill key={f} active={f === filter} onClick={() => setFilter(f)}>
             {f}
-            {f !== "All" && <span className="opacity-60">{teams.filter((t) => t.status === f.toLowerCase()).length}</span>}
+            {f !== "All" && <span className="tabular-nums opacity-70">{teams.filter((t) => t.status === f.toLowerCase()).length}</span>}
           </Pill>
         ))}
       </div>
 
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[560px] text-left text-sm">
-          <thead className="text-label text-subtle uppercase">
+          <thead className={tableHead}>
             <tr>
-              <th className="py-2 font-semibold">Team</th>
-              <th className="py-2 font-semibold">Captain</th>
-              <th className="py-2 font-semibold">Squad</th>
-              <th className="py-2 font-semibold">Status</th>
-              {!locked && <th className="py-2 text-right font-semibold">Actions</th>}
+              <th>Team</th>
+              <th>Captain</th>
+              <th>Squad</th>
+              <th>Status</th>
+              {!locked && <th className="text-right">Actions</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line-soft">
+          <tbody className={tableBody}>
             {shown.map((t) => {
               const captain = t.players.find((p) => p.id === t.captainId);
               const expanded = open === t.id;
               return (
                 <Fragment key={t.id}>
                   <tr>
-                    <td className="py-2.5 pr-3">
+                    <td className="pr-3">
                       <div className="font-semibold text-ink">{t.name}</div>
                       <div className="text-xs text-subtle">{t.department}</div>
                     </td>
-                    <td className="py-2.5 pr-3">
+                    <td className="pr-3">
                       <div className="text-ink">{captain?.name}</div>
                       <div className="text-xs text-subtle">{t.phone}</div>
                     </td>
-                    <td className="py-2.5 pr-3">
+                    <td className="pr-3">
                       <button
                         type="button"
                         aria-expanded={expanded}
                         onClick={() => setOpen(expanded ? null : t.id)}
-                        className="flex items-center gap-0.5 font-medium text-body hover:text-brand"
+                        className="-mx-2 flex min-h-8 items-center gap-0.5 rounded-chip px-2 font-medium text-body transition-colors hover:bg-well-strong hover:text-ink"
                       >
-                        {t.players.length} players <ChevronRight size={12} className={expanded ? "rotate-90" : ""} />
+                        {t.players.length} players <ChevronRight size={14} className={`transition-transform ${expanded ? "rotate-90" : ""}`} />
                       </button>
                     </td>
-                    <td className="py-2.5 pr-3">
+                    <td className="pr-3">
                       <Badge tone={statusTone[t.status]} className="capitalize">
                         {t.status}
                       </Badge>
                     </td>
                     {!locked && (
-                      <td className="py-2.5 text-right">
+                      <td className="text-right">
                         <div className="inline-flex gap-1.5">
                           {t.status !== "approved" && (
-                            <button
+                            <Button
                               type="button"
+                              variant="success"
+                              size="xs"
                               disabled={full}
                               title={full ? "All slots are filled" : "Approve"}
                               onClick={() => onStatus(t.id, "approved")}
-                              className="flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 font-semibold text-success hover:bg-success-line disabled:opacity-40"
                             >
-                              <Check size={12} /> Approve
-                            </button>
+                              <Check /> Approve
+                            </Button>
                           )}
                           {t.status !== "rejected" && (
-                            <button
-                              type="button"
-                              onClick={() => onStatus(t.id, "rejected")}
-                              className="flex items-center gap-1 rounded-full bg-well-strong px-2.5 py-1 font-semibold text-muted hover:bg-line"
-                            >
-                              <X size={12} /> Reject
-                            </button>
+                            <Button type="button" variant="soft" size="xs" onClick={() => onStatus(t.id, "rejected")}>
+                              <X /> Reject
+                            </Button>
                           )}
                         </div>
                       </td>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { BarChart3, Check } from "lucide-react";
-import { TeamMark } from "@/components/ui";
+import Modal from "@/components/Modal";
+import { Badge, Button, TeamMark, numberFieldClass, type BadgeTone } from "@/components/ui";
 import type { Score } from "@/lib/bracket";
 import type { Team } from "@/lib/tournament-data";
 import MatchSheet from "./MatchSheet";
@@ -18,6 +19,7 @@ type Props = {
   onNoShow?: (teamId: string) => void;
 };
 
+/** One fixture as a two-line scoreboard: each team on its own row with its score on the right. */
 export default function MatchRow({ slot, highlightId, onSave, onStats, onNoShow }: Props) {
   const { next, out } = useTournament();
   const { m } = slot;
@@ -27,51 +29,66 @@ export default function MatchRow({ slot, highlightId, onSave, onStats, onNoShow 
   const mine = !!highlightId && (m.a?.id === highlightId || m.b?.id === highlightId);
 
   const absent = slot.forfeit && (m.a?.id === slot.forfeit ? m.a : m.b);
-  const [label, tone] = slot.forfeit
-    ? ["Walkover", "bg-warning-soft text-warning"]
+  const [label, tone]: [string, BadgeTone] = slot.forfeit
+    ? ["Walkover", "warning"]
     : m.score
-    ? ["Full time", "bg-well-strong text-muted"]
-    : !m.a || !m.b
-      ? ["TBD", "bg-well text-subtle"]
-      : next?.key === slot.key
-        ? ["Up next", "bg-brand-soft text-brand-strong"]
-        : ["Scheduled", "bg-success-soft text-success"];
+      ? ["Full time", "neutral"]
+      : !m.a || !m.b
+        ? ["TBD", "neutral"]
+        : next?.key === slot.key
+          ? ["Up next", "brand"]
+          : ["Scheduled", "success"];
 
   const side = (team: Team | null, s: 0 | 1) => {
-    const lost = !!m.winner && m.winner.id !== team?.id;
+    const won = !!team && m.winner?.id === team.id;
+    const lost = !!m.winner && !won;
+    const dq = !!team && out.has(team.id);
     return (
-      <div className={`flex min-w-0 flex-1 items-center gap-2 ${s ? "flex-row-reverse text-right" : ""}`}>
+      <div className="flex min-h-9 items-center gap-3">
         <TeamMark name={team?.name ?? "?"} accent={!!team && team.id === highlightId} />
         <span
-          className={`min-w-0 truncate text-sm ${team ? "font-semibold" : "text-subtle italic"} ${lost ? "text-subtle" : "text-ink"} ${
-            team && out.has(team.id) ? "line-through" : ""
-          }`}
+          className={`min-w-0 flex-1 text-sm break-words ${!team ? "text-subtle italic" : lost ? "font-medium text-subtle" : "font-semibold text-ink"} ${dq ? "line-through" : ""}`}
         >
           {team?.name ?? "TBD"}
+          {won && <span className="sr-only"> (winner)</span>}
         </span>
-        {team && out.has(team.id) && <span className="shrink-0 rounded-chip bg-danger-soft px-1 text-xs font-bold text-danger">DQ</span>}
+        {dq && <Badge tone="danger">DQ</Badge>}
+        {editable ? (
+          <input
+            name={s ? "b" : "a"}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={99}
+            required
+            defaultValue={m.score?.[s]}
+            aria-label={`${team!.name} score`}
+            className={numberFieldClass}
+          />
+        ) : (
+          <span className={`w-11 text-center font-display text-2xl leading-none font-bold tabular-nums ${won ? "text-ink" : "text-subtle"}`}>
+            {m.score ? m.score[s] : "–"}
+          </span>
+        )}
       </div>
     );
   };
 
-  const input = (s: 0 | 1, team: Team) => (
-    <input
-      name={s ? "b" : "a"}
-      type="number"
-      min={0}
-      max={99}
-      required
-      defaultValue={m.score?.[s]}
-      aria-label={`${team.name} score`}
-      className="w-10 rounded-chip bg-well-strong px-1 py-1 text-center text-sm font-bold tabular-nums outline-hidden focus:ring-2 focus:ring-brand/40"
-    />
-  );
+  const status = error
+    ? "No draws in knockouts — enter the penalty result"
+    : slot.forfeit
+      ? "Walkover — no player stats"
+      : !editable
+        ? "Result final"
+        : m.score
+          ? "Result saved"
+          : "Enter the final score";
 
-  const body: ReactNode = (
+  const body = (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-subtle">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-subtle">
         <span className="flex items-center gap-2">
-          <span className={`rounded-full px-1.5 py-0.5 font-semibold ${tone}`}>{label}</span>
+          <Badge tone={tone}>{label}</Badge>
           {slot.stage} • Pitch {slot.pitch}
         </span>
         <span className={slot.delayed ? "font-semibold text-warning" : ""}>
@@ -79,17 +96,8 @@ export default function MatchRow({ slot, highlightId, onSave, onStats, onNoShow 
           {slot.delayed && " (delayed)"}
         </span>
       </div>
-      <div className="mt-2.5 flex items-center gap-3">
+      <div className="mt-2.5 space-y-1.5">
         {side(m.a, 0)}
-        {editable ? (
-          <span className="flex shrink-0 items-center gap-1 text-subtle">
-            {input(0, m.a!)}:{input(1, m.b!)}
-          </span>
-        ) : (
-          <span className={`shrink-0 rounded-chip px-2.5 py-1 text-sm font-bold tabular-nums ${m.score ? "bg-well text-ink" : "text-xs text-subtle"}`}>
-            {m.score ? `${m.score[0]} : ${m.score[1]}` : "vs"}
-          </span>
-        )}
         {side(m.b, 1)}
       </div>
       {absent && (
@@ -98,25 +106,17 @@ export default function MatchRow({ slot, highlightId, onSave, onStats, onNoShow 
         </p>
       )}
       {(editable || (onStats && m.score && !slot.forfeit)) && (
-        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line-soft pt-2">
-          <span className={`text-xs ${error ? "text-danger" : "text-subtle"}`}>
-            {error
-              ? "No draws in knockouts — enter the penalty result"
-              : slot.forfeit
-                ? "Walkover — no player stats"
-                : !editable
-                ? "Result final"
-                : m.score
-                  ? "Result saved"
-                  : "Enter the final score"}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3">
+          <span aria-live="polite" className={`text-xs ${error ? "font-medium text-danger" : "text-subtle"}`}>
+            {status}
           </span>
-          <span className="flex items-center gap-3">
+          <span className="flex flex-wrap items-center gap-1.5">
             {editable && onNoShow && !m.score && (
               <select
                 aria-label="Record a no-show"
                 value=""
                 onChange={(e) => e.target.value && onNoShow(e.target.value)}
-                className="rounded-chip border border-line bg-surface px-1.5 py-0.5 text-xs font-semibold text-muted"
+                className="h-7 rounded-full border border-line-strong bg-surface px-2.5 text-xs font-semibold text-body transition-colors hover:border-field-line"
               >
                 <option value="">No-show…</option>
                 <option value={m.a!.id}>{m.a!.name} absent</option>
@@ -124,14 +124,14 @@ export default function MatchRow({ slot, highlightId, onSave, onStats, onNoShow 
               </select>
             )}
             {onStats && m.score && !slot.forfeit && (
-              <button type="button" onClick={onStats} className="flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink">
-                <BarChart3 size={12} /> Player stats
-              </button>
+              <Button type="button" variant="ghost" size="xs" onClick={onStats}>
+                <BarChart3 /> Player stats
+              </Button>
             )}
             {editable && (
-              <button type="submit" className="flex items-center gap-1 text-xs font-semibold text-brand">
-                <Check size={12} /> Save
-              </button>
+              <Button type="submit" variant={m.score ? "outline" : "accent"} size="xs">
+                <Check /> {m.score ? "Update" : "Save"}
+              </Button>
             )}
           </span>
         </div>
@@ -139,7 +139,7 @@ export default function MatchRow({ slot, highlightId, onSave, onStats, onNoShow 
     </>
   );
 
-  const cls = `rounded-control border p-3 ${mine ? "border-brand-line bg-brand-soft" : "border-line bg-surface"}`;
+  const cls = `rounded-control border p-3 transition-colors sm:p-4 ${mine ? "border-brand-line bg-brand-soft/60" : "border-line bg-surface"}`;
   if (!editable) return <div className={cls}>{body}</div>;
   return (
     <form
@@ -179,7 +179,7 @@ export function useMatchEditor() {
   );
 
   const sheet = slot?.m.a && slot.m.b && (
-    <Modal onClose={() => setOpen(null)}>
+    <Modal label="Match sheet" onClose={() => setOpen(null)}>
       <MatchSheet
         key={`${slot.key}:${slot.m.a.id}:${slot.m.b.id}`}
         title={`${slot.stage}: ${slot.m.a.name} vs ${slot.m.b.name}`}
@@ -194,15 +194,4 @@ export function useMatchEditor() {
   );
 
   return { row, sheet };
-}
-
-/** Native modal dialog: focus trap, Esc to close, backdrop. */
-function Modal({ onClose, children }: { onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => ref.current?.showModal(), []);
-  return (
-    <dialog ref={ref} onClose={onClose} className="m-auto w-[calc(100%-2rem)] max-w-4xl bg-transparent p-0 backdrop:bg-ink/40">
-      {children}
-    </dialog>
-  );
 }

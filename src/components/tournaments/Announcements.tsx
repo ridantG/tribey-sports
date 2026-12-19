@@ -1,7 +1,7 @@
 "use client";
 
 import { Megaphone, Send } from "lucide-react";
-import { Button, Card, CardHeader, fieldClass } from "@/components/ui";
+import { Button, Card, CardHeader, Empty, fieldClass } from "@/components/ui";
 import type { Announcement } from "@/lib/tournament-data";
 
 /** Read-only list; pass `onPost` to show the organiser's composer. */
@@ -15,8 +15,8 @@ export default function Announcements({
   title?: string;
 }) {
   return (
-    <Card className="p-4">
-      <CardHeader title={title} sub={onPost ? "Broadcast to every registered team" : "From the organisers"} icon={<Megaphone size={14} />} />
+    <Card className="p-4 sm:p-5">
+      <CardHeader title={title} sub={onPost ? "Broadcast to every registered team" : "From the organisers"} icon={<Megaphone size={16} />} />
       {onPost && (
         <form
           className="mt-3 space-y-2"
@@ -36,18 +36,20 @@ export default function Announcements({
             className={`${fieldClass} resize-none`}
           />
           <div className="flex justify-end">
-            <Button variant="accent" size="sm" className="py-2!">
-              <Send size={13} /> Post to all teams
+            <Button variant="accent" size="sm">
+              <Send /> Post to all teams
             </Button>
           </div>
         </form>
       )}
       {items.length === 0 ? (
-        <p className="mt-3 text-sm text-subtle">No announcements yet.</p>
+        <div className="mt-3">
+          <Empty>No announcements yet.</Empty>
+        </div>
       ) : (
         <ul className="mt-3 space-y-2">
           {items.map((a) => (
-            <li key={a.id} className="rounded-control bg-well px-3 py-2">
+            <li key={a.id} className="rounded-control border border-line-soft bg-well px-3 py-2.5">
               <p className="text-sm text-ink">{a.text}</p>
               <p className="mt-0.5 text-xs text-subtle">{a.at}</p>
             </li>

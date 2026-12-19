@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowDown, Search, Users } from "lucide-react";
-import { Avatar, Card, SectionHeader, fieldClass } from "@/components/ui";
+import { Avatar, Card, SectionHeader, fieldClass, tableBody, tableHead } from "@/components/ui";
 import type { PlayerRecord } from "@/lib/stats";
 import { useTournament } from "./TournamentStore";
 
@@ -30,20 +30,20 @@ export default function PlayersStats() {
       <div>
         <SectionHeader
           title="All Players"
-          icon={<Users size={18} />}
-          action={<span className="text-label font-semibold text-subtle uppercase">{all.length} players in confirmed teams</span>}
+          icon={<Users size={20} />}
+          action={<span className="text-sm text-subtle">{all.length} players in confirmed teams</span>}
         />
-        <Card className="p-4">
+        <Card className="p-4 sm:p-5">
           <div className="flex flex-wrap gap-3">
             <label className="relative min-w-48 flex-1">
-              <Search size={14} className="absolute top-1/2 left-3 mt-0.5 -translate-y-1/2 text-subtle" />
+              <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-subtle" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search name, roll no. or team"
                 aria-label="Search players"
-                className={`${fieldClass} pl-8`}
+                className={`${fieldClass} pl-9`}
               />
             </label>
             <select value={teamId} onChange={(e) => setTeamId(e.target.value)} aria-label="Filter by team" className={`${fieldClass} sm:w-56`}>
@@ -59,43 +59,43 @@ export default function PlayersStats() {
           </div>
 
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left text-sm">
-              <thead className="text-label text-subtle uppercase">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className={tableHead}>
                 <tr>
-                  <th className="py-2 font-semibold">Player</th>
-                  <th className="py-2 font-semibold">Team</th>
-                  <th className="py-2 font-semibold">Pos</th>
+                  <th className="sticky left-0 z-10 bg-surface">Player</th>
+                  <th>Team</th>
+                  <th>Pos</th>
                   {columns.map((c) => (
-                    <th key={c.key} className="py-2 text-center font-semibold" aria-sort={sortKey === c.key ? "descending" : "none"}>
+                    <th key={c.key} className="text-center" aria-sort={sortKey === c.key ? "descending" : "none"}>
                       <button
                         type="button"
                         title={`Sort by ${c.label}`}
                         onClick={() => setSortKey(c.key)}
-                        className={`inline-flex items-center gap-0.5 uppercase ${sortKey === c.key ? "text-brand" : "hover:text-ink"}`}
+                        className={`-mx-1 inline-flex min-h-8 items-center gap-0.5 rounded-chip px-1 uppercase transition-colors ${sortKey === c.key ? "text-brand-strong" : "hover:text-ink"}`}
                       >
                         {c.short}
-                        {sortKey === c.key && <ArrowDown size={10} />}
+                        {sortKey === c.key && <ArrowDown size={12} aria-hidden />}
                       </button>
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line-soft">
+              <tbody className={tableBody}>
                 {rows.map((r) => (
-                  <tr key={r.player.id} className={r.player.id === me?.id ? "bg-brand-soft" : ""}>
-                    <td className="py-2 pr-3">
-                      <Link href={`${base}/players/${r.player.id}`} className="flex items-center gap-2.5 hover:text-brand">
+                  <tr key={r.player.id} className={r.player.id === me?.id ? "bg-brand-soft" : "bg-surface"}>
+                    <td className="sticky left-0 z-10 bg-inherit pr-3">
+                      <Link href={`${base}/players/${r.player.id}`} className="group flex items-center gap-2.5">
                         <Avatar name={r.player.name} accent={r.player.id === me?.id} />
                         <span>
-                          <span className="block font-semibold text-ink">{r.player.name}</span>
+                          <span className="block font-semibold text-ink group-hover:text-brand-strong group-hover:underline">{r.player.name}</span>
                           <span className="block text-xs text-subtle">{r.player.rollNo}</span>
                         </span>
                       </Link>
                     </td>
-                    <td className="py-2 pr-3 text-body">{r.team.name}</td>
-                    <td className="py-2 pr-3 text-muted">{r.player.position}</td>
+                    <td className="pr-3 text-body">{r.team.name}</td>
+                    <td className="pr-3 text-muted">{r.player.position}</td>
                     {columns.map((c) => (
-                      <td key={c.key} className={`py-2 text-center tabular-nums ${sortKey === c.key ? "font-bold text-ink" : "text-muted"}`}>
+                      <td key={c.key} className={`text-center tabular-nums ${sortKey === c.key ? "font-bold text-ink" : "text-muted"}`}>
                         {value(r, c.key)}
                       </td>
                     ))}

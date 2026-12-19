@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowDown, BarChart3, BookOpen, ChevronRight, Crown, MapPin, Navigation, Shield, Trophy } from "lucide-react";
-import { Badge, Card, CardHeader, TeamMark, btn } from "@/components/ui";
+import { Badge, Card, CardHeader, TeamMark, btn, linkClass } from "@/components/ui";
 import { roundName } from "@/lib/bracket";
 import Announcements from "./Announcements";
 import { PageHeader } from "./Console";
@@ -44,7 +44,7 @@ export default function ParticipantDashboard() {
       ) : nextMine ? (
         <NextMatch slot={nextMine} teamId={myTeam.id} venue={t.venue} />
       ) : (
-        <Card className={`flex items-center justify-between gap-4 p-5 ${champion?.id === myTeam.id ? "border-gold-line bg-gold-soft" : ""}`}>
+        <Card className={`flex items-center justify-between gap-4 p-5 sm:p-6 ${champion?.id === myTeam.id ? "border-gold-line bg-gold-soft" : ""}`}>
           <div>
             <Badge tone={champion?.id === myTeam.id ? "solid" : "neutral"}>
               {champion?.id === myTeam.id
@@ -80,14 +80,14 @@ export default function ParticipantDashboard() {
                       : "Thanks for playing — see you next season."}
             </p>
           </div>
-          {champion?.id === myTeam.id ? <Crown size={36} className="text-gold" /> : <Shield size={36} className="text-faint" />}
+          {champion?.id === myTeam.id ? <Crown size={36} className="shrink-0 text-gold" /> : <Shield size={36} className="shrink-0 text-faint" />}
         </Card>
       )}
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {today.length > 0 && (
-            <Card className="p-4">
+            <Card className="p-4 sm:p-5">
               <CardHeader title={`${today[0].when.split(" • ")[0]} — Fixtures`} sub={[...new Set(today.map((s) => (s.group !== undefined ? "Group stage" : s.stage)))].join(" • ")} />
               <div className="mt-3 space-y-2">
                 {[...today.filter(involves), ...today.filter((s) => !involves(s))].map((s) => (
@@ -98,22 +98,22 @@ export default function ParticipantDashboard() {
           )}
 
           {me && myRecord && (
-            <Card className="p-4">
+            <Card className="p-4 sm:p-5">
               <CardHeader
                 icon={<BarChart3 size={14} />}
                 title="My Stats"
                 sub={`${me.position} • ${myTeam?.name}`}
                 action={
-                  <Link href={`${base}/players/${me.id}`} className="flex items-center text-xs font-semibold text-brand">
-                    Full profile <ChevronRight size={13} />
+                  <Link href={`${base}/players/${me.id}`} className={linkClass}>
+                    Full profile <ChevronRight size={16} />
                   </Link>
                 }
               />
               <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {[["Played", myRecord.played], ["Won", myRecord.won], ...t.stats.map((s) => [s.label, myRecord.totals[s.key]] as const)].map(([label, value], i) => (
-                  <div key={label} className={`rounded-control border p-3 ${i === 2 ? "border-brand-line bg-brand-soft" : "border-line-soft"}`}>
-                    <div className={`text-label font-semibold uppercase ${i === 2 ? "text-brand" : "text-subtle"}`}>{label}</div>
-                    <div className={`mt-1 text-xl font-semibold tabular-nums ${i === 2 ? "text-brand" : "text-ink"}`}>{value}</div>
+                  <div key={label} className={`rounded-control border p-3 ${i === 2 ? "border-brand-line bg-brand-soft" : "border-line bg-well"}`}>
+                    <div className={`text-label font-semibold uppercase ${i === 2 ? "text-brand-strong" : "text-subtle"}`}>{label}</div>
+                    <div className={`mt-1 font-display text-display font-bold tabular-nums ${i === 2 ? "text-brand-strong" : "text-ink"}`}>{value}</div>
                   </div>
                 ))}
               </div>
@@ -121,12 +121,12 @@ export default function ParticipantDashboard() {
           )}
 
           {myTeam && (
-            <Card className="p-4">
+            <Card className="p-4 sm:p-5">
               <CardHeader
                 title="Matchday Squad"
                 sub={`${myTeam.department} • ${myTeam.players.length} / ${t.teamSize[1]} players`}
                 action={
-                  <Badge tone={myTeam.status === "approved" ? "green" : "soft"} className="capitalize">
+                  <Badge tone={myTeam.status === "approved" ? "success" : "warning"} className="capitalize">
                     {myTeam.status === "approved" ? "Verified" : myTeam.status}
                   </Badge>
                 }
@@ -136,7 +136,7 @@ export default function ParticipantDashboard() {
                   <Link
                     key={p.id}
                     href={`${base}/players/${p.id}`}
-                    className={`rounded-chip border px-2.5 py-1.5 text-xs hover:border-line-strong ${p.id === me?.id ? "border-brand-line bg-brand-soft" : "border-line"}`}
+                    className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm transition-colors hover:border-field-line ${p.id === me?.id ? "border-brand-line bg-brand-soft" : "border-line bg-surface"}`}
                   >
                     <span className="mr-1 text-subtle">{i + 1}.</span>
                     <span className="font-medium text-ink">{p.name}</span>
@@ -153,7 +153,7 @@ export default function ParticipantDashboard() {
 
         <div className="space-y-4">
           {myTeam && mine.length > 0 && (
-            <Card className="p-4">
+            <Card className="p-4 sm:p-5">
               <CardHeader title={league ? "Season so far" : `Pathway to the ${koStages.at(-1) ?? "Final"}`} sub={myTeam.name} icon={<Trophy size={14} />} />
               <ol className="mt-3 space-y-2">
                 {mine.map((s) => {
@@ -164,7 +164,7 @@ export default function ParticipantDashboard() {
                   return (
                     <li key={s.key} className={`rounded-control border px-3 py-2 ${s === nextMine ? "border-brand-line bg-brand-soft" : "border-line-soft"}`}>
                       <div className="flex items-center justify-between text-label font-semibold uppercase">
-                        <span className={s === nextMine ? "text-brand" : "text-subtle"}>
+                        <span className={s === nextMine ? "text-brand-strong" : "text-subtle"}>
                           {s.stage}
                           {s === nextMine && " • Next"}
                         </span>
@@ -191,13 +191,13 @@ export default function ParticipantDashboard() {
           )}
 
           {myGroup && (
-            <Card className="p-4">
+            <Card className="p-4 sm:p-5">
               <CardHeader
                 title={league ? "League Table" : `Group ${myGroup.letter} ${myGroup.complete ? "Final " : ""}Standings`}
                 sub={myGroup.complete ? "Group stage wrap-up" : "Live table"}
                 action={
                   myGroup.complete &&
-                  myPos < (league ? 1 : 2) && <Badge tone="green">{league ? "Champions" : `Qualified #${myPos + 1}`}</Badge>
+                  myPos < (league ? 1 : 2) && <Badge tone="success">{league ? "Champions" : `Qualified #${myPos + 1}`}</Badge>
                 }
               />
               <div className="mt-2">
@@ -208,8 +208,8 @@ export default function ParticipantDashboard() {
 
           <Announcements items={t.announcements} />
 
-          <Link href={`${base}/rules`} className="block">
-            <Card className="flex items-center gap-3 p-4 hover:border-line-strong">
+          <Link href={`${base}/rules`} className="group block rounded-card">
+            <Card className="flex items-center gap-3 p-4 transition-shadow group-hover:shadow-raised sm:p-5">
               <span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-soft text-brand">
                 <BookOpen size={15} />
               </span>
@@ -217,7 +217,7 @@ export default function ParticipantDashboard() {
                 <span className="block text-sm font-semibold text-ink">Rules & Code of Conduct</span>
                 <span className="block text-xs text-subtle">{t.rules.length} sections • format, cards, walkovers</span>
               </span>
-              <ChevronRight size={15} className="text-subtle" />
+              <ChevronRight size={18} className="text-faint transition-transform group-hover:translate-x-0.5" />
             </Card>
           </Link>
         </div>
@@ -232,51 +232,52 @@ function NextMatch({ slot, teamId, venue }: { slot: Slot; teamId: string; venue:
   const [day, time] = slot.when.split(" • ");
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft bg-well px-5 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft bg-well px-4 py-2.5 text-sm sm:px-6">
         <span className="flex items-center gap-2">
-          <span className="rounded-chip bg-brand-soft px-1.5 py-0.5 text-label font-semibold text-brand-strong uppercase">Your next match</span>
+          <Badge tone="brand">Your next match</Badge>
           <span className="text-muted">{slot.stage}</span>
         </span>
         <span className="text-subtle">{slot.when}</span>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-6 sm:gap-4 sm:px-5">
-        <div className="flex items-center justify-end gap-3 text-right">
-          <div className="min-w-0">
-            <div className="text-label font-semibold text-brand uppercase">Your squad</div>
-            <div className="truncate text-lg font-semibold text-ink sm:text-xl">{mine.name}</div>
-          </div>
+      <div className="grid gap-4 px-4 py-5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center sm:gap-6 sm:px-6 sm:py-7">
+        <div className="flex items-center gap-3 sm:flex-row-reverse sm:text-right">
           <TeamMark name={mine.name} accent />
+          <div className="min-w-0">
+            <div className="text-label font-semibold text-brand-strong uppercase">Your squad</div>
+            <div className="font-display text-2xl leading-tight font-bold break-words text-ink sm:text-3xl">{mine.name}</div>
+          </div>
         </div>
-        <div className="rounded-control border border-line px-4 py-2 text-center">
+        <div className="flex items-center justify-center gap-3 rounded-control border border-line bg-surface px-4 py-2 sm:flex-col sm:gap-0 sm:px-5">
           <div className="text-label font-semibold text-subtle uppercase">Kick-off</div>
-          <div className="text-xl font-bold whitespace-nowrap text-ink tabular-nums">{time ?? "TBC"}</div>
+          <div className="font-display text-3xl leading-none font-bold whitespace-nowrap text-ink tabular-nums sm:my-1">{time ?? "TBC"}</div>
           <div className="text-xs text-subtle">{day}</div>
         </div>
         <div className="flex items-center gap-3">
           <TeamMark name={opp?.name ?? "?"} />
           <div className="min-w-0">
             <div className="text-label font-semibold text-subtle uppercase">Opponent</div>
-            <div className={`truncate text-lg font-semibold sm:text-xl ${opp ? "text-ink" : "text-subtle italic"}`}>{opp?.name ?? "TBD"}</div>
+            <div className={`font-display text-2xl leading-tight font-bold break-words sm:text-3xl ${opp ? "text-ink" : "text-subtle italic"}`}>{opp?.name ?? "TBD"}</div>
           </div>
         </div>
       </div>
-      <div className="mx-5 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-control border border-line-soft px-4 py-3">
-        <span className="flex items-center gap-2.5 text-sm">
-          <MapPin size={15} className="text-brand" />
+      <div className="mx-4 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-control border border-line-soft bg-well px-4 py-3 sm:mx-6 sm:mb-6">
+        <span className="flex items-start gap-2.5 text-sm">
+          <MapPin size={18} className="mt-0.5 shrink-0 text-brand" />
           <span>
             <span className="block font-semibold text-ink">
               {venue} • Pitch {slot.pitch}
             </span>
-            <span className="block text-xs text-subtle">Report to the pitch desk 30 min before kick-off with your student ID</span>
+            <span className="block text-xs text-muted">Report to the pitch desk 30 min before kick-off with your student ID</span>
           </span>
         </span>
         <a
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={btn("primary", "sm")}
+          className={`${btn("primary", "sm")} w-full sm:w-auto`}
         >
-          <Navigation size={12} /> Get directions
+          <Navigation /> Get directions
+          <span className="sr-only">(opens Google Maps)</span>
         </a>
       </div>
     </Card>

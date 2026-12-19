@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarClock, ChevronRight, GraduationCap, Link2, Megaphone, RotateCcw, Swords, Users } from "lucide-react";
-import { Button, Card, CardHeader, Segmented, StatTile } from "@/components/ui";
+import { Button, Card, CardHeader, Empty, Notice, Segmented, StatTile, btn, linkClass } from "@/components/ui";
 import type { Team } from "@/lib/tournament-data";
 import Announcements from "./Announcements";
 import Bracket from "./Bracket";
@@ -106,26 +106,25 @@ export default function OrganiserDashboard() {
       {t.status === "live" && <MatchdayOps />}
 
       {latest && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-card border border-warning-line bg-warning-soft px-4 py-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-warning-muted text-warning">
-            <Megaphone size={15} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-ink">
-              <span className="mr-2 rounded-chip bg-warning-muted px-1.5 py-0.5 text-xs font-semibold text-warning">Latest update</span>
-              {latest.text}
-            </p>
-            <p className="mt-0.5 text-xs text-subtle">Posted {latest.at} • sent to all teams</p>
-          </div>
-          <a href="#community-pulse" className="no-print rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">
-            Post update
-          </a>
-        </div>
+        <Notice
+          tone="warning"
+          className="mt-4"
+          icon={<Megaphone size={18} />}
+          title="Latest update"
+          action={
+            <a href="#community-pulse" className={`no-print ${btn("primary", "sm")}`}>
+              Post update
+            </a>
+          }
+        >
+          <p className="text-ink">{latest.text}</p>
+          <p className="mt-0.5 text-xs text-muted">Posted {latest.at} • sent to all teams</p>
+        </Notice>
       )}
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          <Card className="p-4">
+          <Card className="p-4 sm:p-5">
             <CardHeader
               title={next ? `${next.when.split(" • ")[0]} — Matches` : "Matches"}
               sub="Saving a score updates the table and advances the bracket"
@@ -146,18 +145,18 @@ export default function OrganiserDashboard() {
               {shown.length ? (
                 shown.map((s) => row(s))
               ) : (
-                <p className="rounded-control bg-well px-3 py-6 text-center text-sm text-subtle">
-                  {champion ? `Tournament complete — ${champion.name} are champions.` : "No matches here yet. They appear once the draw is set."}
-                </p>
+                <Empty>{champion ? `Tournament complete — ${champion.name} are champions.` : "No matches here yet. They appear once the draw is set."}</Empty>
               )}
             </div>
-            <Link href={`/tournaments/${t.id}/fixtures`} className="mt-3 flex items-center justify-end text-xs font-semibold text-brand">
-              All fixtures <ChevronRight size={13} />
-            </Link>
+            <div className="mt-3 text-right">
+              <Link href={`/tournaments/${t.id}/fixtures`} className={linkClass}>
+                All fixtures <ChevronRight size={16} />
+              </Link>
+            </div>
           </Card>
 
           {group ? (
-            <Card className="p-4">
+            <Card className="p-4 sm:p-5">
               <CardHeader
                 title={t.format === "league" ? "League Table" : "Group Stage Standings"}
                 sub={t.format === "league" ? "Top of the table after the last matchday wins" : "Top 2 of each group reach the quarter-finals"}
@@ -170,12 +169,14 @@ export default function OrganiserDashboard() {
               <div className="mt-2">
                 <GroupTable group={group} />
               </div>
-              <Link href={`/tournaments/${t.id}/standings`} className="mt-2 flex items-center justify-end text-xs font-semibold text-brand">
-                Full standings <ChevronRight size={13} />
-              </Link>
+              <div className="mt-3 text-right">
+                <Link href={`/tournaments/${t.id}/standings`} className={linkClass}>
+                  Full standings <ChevronRight size={16} />
+                </Link>
+              </div>
             </Card>
           ) : (
-            <Card className="p-4">
+            <Card className="p-4 sm:p-5">
               <CardHeader title="Knockout Bracket" sub="Approved teams in draw order" />
               <div className="mt-3">
                 <Bracket rounds={rounds} roundTimes={t.roundTimes} cup={t.name} />

@@ -3,12 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarClock, CircleCheck, Minus, Plus, Trophy, TriangleAlert, Users } from "lucide-react";
-import { Badge, Button, Card, Field, btn, fieldClass } from "@/components/ui";
+import { Badge, Button, Card, Field, Notice, btn, fieldClass, labelClass } from "@/components/ui";
 import { normRoll, registrationErrors } from "@/lib/registration";
 import type { Team } from "@/lib/tournament-data";
 import { useTournament } from "./TournamentStore";
 
-const cell = "w-full rounded-control bg-well-strong px-2.5 py-2 text-sm text-ink outline-hidden focus:ring-2 focus:ring-brand/40";
 
 export default function RegistrationForm() {
   const { t, myTeam, update } = useTournament();
@@ -56,7 +55,7 @@ export default function RegistrationForm() {
   let body;
   if (done) {
     body = (
-      <Card className="p-6 text-center">
+      <Card className="p-6 text-center sm:p-8">
         <CircleCheck size={40} className="mx-auto text-success" />
         <h2 className="mt-3 text-xl font-semibold text-ink">Registration submitted!</h2>
         <p className="mx-auto mt-1 max-w-md text-sm text-muted">
@@ -64,10 +63,10 @@ export default function RegistrationForm() {
           pitch desk on matchday — every player gets a stats profile once you&apos;re approved.
         </p>
         <div className="mt-4 flex justify-center gap-2">
-          <Link href={`${base}/participant`} className={`${btn("primary", "sm")} py-2!`}>
+          <Link href={`${base}/participant`} className={`${btn("primary", "sm")}`}>
             Go to my team dashboard
           </Link>
-          <Link href={`${base}/players/${done.captainId}`} className={`${btn("soft", "sm")} py-2!`}>
+          <Link href={`${base}/players/${done.captainId}`} className={`${btn("soft", "sm")}`}>
             View my profile
           </Link>
         </div>
@@ -75,29 +74,29 @@ export default function RegistrationForm() {
     );
   } else if (t.status !== "open") {
     body = (
-      <Card className="p-6 text-center">
+      <Card className="p-6 text-center sm:p-8">
         <h2 className="text-lg font-semibold text-ink">Registrations are closed</h2>
         <p className="mt-1 text-sm text-muted">Registrations closed on {t.closes}. Follow the matches in the participant view.</p>
-        <Link href={`${base}/participant`} className={`${btn("soft", "sm")} mt-4 py-2!`}>
+        <Link href={`${base}/participant`} className={`${btn("soft", "sm")} mt-4`}>
           View bracket
         </Link>
       </Card>
     );
   } else if (myTeam && myTeam.status !== "rejected") {
     body = (
-      <Card className="p-6 text-center">
+      <Card className="p-6 text-center sm:p-8">
         <h2 className="text-lg font-semibold text-ink">You&apos;re already registered with {myTeam.name}</h2>
         <p className="mt-1 text-sm text-muted">A player can only play for one team in a tournament.</p>
-        <Link href={`${base}/participant`} className={`${btn("soft", "sm")} mt-4 py-2!`}>
+        <Link href={`${base}/participant`} className={`${btn("soft", "sm")} mt-4`}>
           Open your team dashboard
         </Link>
       </Card>
     );
   } else {
     body = (
-      <Card className="p-4">
-        <h2 className="text-lg font-semibold text-ink">Register your team</h2>
-        <p className="text-sm text-muted">
+      <Card className="p-4 sm:p-6">
+        <h1 className="font-display text-display font-bold text-ink">Register your team</h1>
+        <p className="mt-1 max-w-prose text-sm text-muted">
           Squads of {min}–{max} {t.college} students. Every player needs their college roll number. The organiser verifies the squad before
           confirming your slot.
         </p>
@@ -125,20 +124,20 @@ export default function RegistrationForm() {
 
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-label font-semibold text-muted uppercase">
+              <span className={labelClass}>
                 Players ({count} / {max})
               </span>
               <div className="flex gap-1.5">
-                <Button type="button" variant="soft" size="sm" disabled={count <= min} onClick={() => setCount((n) => n - 1)} aria-label="Remove last player">
-                  <Minus size={12} />
+                <Button type="button" variant="soft" size="sm" icon disabled={count <= min} onClick={() => setCount((n) => n - 1)} aria-label="Remove last player">
+                  <Minus />
                 </Button>
                 <Button type="button" variant="soft" size="sm" disabled={count >= max} onClick={() => setCount((n) => n + 1)}>
-                  <Plus size={12} /> Add player
+                  <Plus /> Add player
                 </Button>
               </div>
             </div>
             <div className="mt-2 space-y-2">
-              <div className="hidden grid-cols-[1.5rem_2fr_1.3fr_5rem_1.3fr] gap-2 px-1 text-label font-semibold text-subtle uppercase sm:grid">
+              <div className="hidden grid-cols-[1.5rem_2fr_1.3fr_6rem_1.3fr] gap-2 px-1 text-label font-semibold text-subtle uppercase sm:grid">
                 <span>#</span>
                 <span>Full name</span>
                 <span>Roll no.</span>
@@ -146,7 +145,7 @@ export default function RegistrationForm() {
                 <span>Position</span>
               </div>
               {Array.from({ length: count }, (_, i) => (
-                <fieldset key={i} className="grid grid-cols-2 items-center gap-2 rounded-card bg-well p-2 sm:grid-cols-[1.5rem_2fr_1.3fr_5rem_1.3fr] sm:bg-transparent sm:p-0">
+                <fieldset key={i} className="grid grid-cols-2 items-center gap-2 rounded-control border border-line bg-well p-3 sm:grid-cols-[1.5rem_2fr_1.3fr_6rem_1.3fr] sm:border-0 sm:bg-transparent sm:p-0">
                   <legend className="sr-only">Player {i + 1}</legend>
                   <span className="col-span-2 text-sm font-semibold text-subtle sm:col-span-1">
                     {i + 1}
@@ -159,7 +158,7 @@ export default function RegistrationForm() {
                     maxLength={60}
                     placeholder={i === 0 ? "Captain's name" : `Player ${i + 1}${i >= min ? " (sub)" : ""}`}
                     aria-label={`Player ${i + 1} name`}
-                    className={`${cell} col-span-2 sm:col-span-1`}
+                    className={`${fieldClass} col-span-2 sm:col-span-1`}
                   />
                   <input
                     name={`p${i}-roll`}
@@ -168,16 +167,16 @@ export default function RegistrationForm() {
                     title="College roll number, e.g. CS24-101"
                     placeholder="CS24-101"
                     aria-label={`Player ${i + 1} roll number`}
-                    className={`${cell} uppercase`}
+                    className={`${fieldClass} uppercase`}
                   />
-                  <select name={`p${i}-year`} aria-label={`Player ${i + 1} year`} className={cell} defaultValue="2">
+                  <select name={`p${i}-year`} aria-label={`Player ${i + 1} year`} className={fieldClass} defaultValue="2">
                     {[1, 2, 3, 4].map((y) => (
                       <option key={y} value={y}>
                         Year {y}
                       </option>
                     ))}
                   </select>
-                  <select name={`p${i}-position`} aria-label={`Player ${i + 1} position`} className={`${cell} col-span-2 sm:col-span-1`}>
+                  <select name={`p${i}-position`} aria-label={`Player ${i + 1} position`} className={`${fieldClass} col-span-2 sm:col-span-1`}>
                     {t.positions.map((p) => (
                       <option key={p}>{p}</option>
                     ))}
@@ -188,27 +187,24 @@ export default function RegistrationForm() {
             <p className="mt-2 text-xs text-subtle">Player 1 is the team captain.</p>
           </div>
 
-          <label className="flex items-start gap-2 text-sm text-body">
-            <input name="rules" type="checkbox" required className="mt-0.5 accent-brand" />
+          <label className="flex cursor-pointer items-start gap-3 rounded-control border border-line p-3 text-sm text-body transition-colors hover:border-line-strong">
+            <input name="rules" type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-brand" />
             I confirm all players are current {t.college} students and none of them is registered with another team.
           </label>
 
           {errors.length > 0 && (
-            <div role="alert" className="rounded-card border border-danger-line bg-danger-soft p-3 text-sm text-danger">
-              <div className="flex items-center gap-1.5 font-semibold">
-                <TriangleAlert size={14} /> Please fix the following:
-              </div>
-              <ul className="mt-1 list-disc pl-5">
+            <Notice role="alert" tone="danger" icon={<TriangleAlert size={18} />} title="Please fix the following:">
+              <ul className="mt-1 list-disc space-y-0.5 pl-5">
                 {errors.map((e) => (
                   <li key={e}>{e}</li>
                 ))}
               </ul>
-            </div>
+            </Notice>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-4">
             <p className="text-xs text-subtle">Free for {t.college} students • approved by the {t.organiser}</p>
-            <Button variant="accent">{slotsLeft === 0 ? "Join waitlist" : "Submit registration"}</Button>
+            <Button variant="accent" className="w-full sm:w-auto">{slotsLeft === 0 ? "Join waitlist" : "Submit registration"}</Button>
           </div>
         </form>
       </Card>
@@ -226,7 +222,7 @@ export default function RegistrationForm() {
       <div className="lg:col-span-2">{body}</div>
       <Card className="overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element -- remote mock photo */}
-        <img src={t.photo} alt="" className="h-40 w-full bg-line object-cover" />
+        <img src={t.photo} alt="" fetchPriority="high" className="h-40 w-full bg-line object-cover" />
         <div className="space-y-3 p-4">
           <Badge>{t.sport}</Badge>
           {facts.map(({ icon: Icon, label, value }) => (
@@ -239,8 +235,8 @@ export default function RegistrationForm() {
             </div>
           ))}
           <div className="border-t border-line-soft pt-3">
-            <div className="text-label font-semibold text-muted uppercase">Rules</div>
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-body">
+            <div className={labelClass}>Rules</div>
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-body">
               {t.rules.flatMap((s) => s.items).map(([title, text]) => (
                 <li key={title}>
                   <b className="font-semibold">{title}.</b> {text}

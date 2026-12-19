@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ClipboardPen, X } from "lucide-react";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, numberFieldClass, tableBody, tableHead } from "@/components/ui";
 import type { StatDef, Team } from "@/lib/tournament-data";
 
 type Lines = Record<string, Record<string, number>>;
@@ -30,17 +30,17 @@ export default function MatchSheet({ title, teams, score, stats, lines, onSave, 
   };
 
   return (
-    <Card className="p-4">
+    <Card className="p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 font-semibold text-ink">
-            <ClipboardPen size={16} className="text-brand" /> Match sheet — {title}
-          </h3>
-          <p className="text-xs text-subtle">Enter each player&apos;s stats. Leave blank for zero. Players see these on their profile.</p>
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
+            <ClipboardPen size={18} className="shrink-0 text-brand" /> Match sheet — {title}
+          </h2>
+          <p className="mt-0.5 text-sm text-subtle">Enter each player&apos;s stats. Leave blank for zero. Players see these on their profile.</p>
         </div>
-        <button type="button" aria-label="Close match sheet" onClick={onClose} className="text-subtle hover:text-ink">
-          <X size={16} />
-        </button>
+        <Button type="button" variant="ghost" size="sm" icon aria-label="Close match sheet" onClick={onClose}>
+          <X />
+        </Button>
       </div>
 
       <form
@@ -70,7 +70,7 @@ export default function MatchSheet({ title, teams, score, stats, lines, onSave, 
             return (
               <div key={team.id}>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-sm font-semibold text-ink">{team.name}</span>
+                  <span className="text-base font-semibold text-ink">{team.name}</span>
                   <span className={`text-xs ${mismatch ? "text-warning" : "text-subtle"}`}>
                     {primary.label}: {sums[side]}
                     {score && ` / score ${score[side]}`}
@@ -78,25 +78,25 @@ export default function MatchSheet({ title, teams, score, stats, lines, onSave, 
                   </span>
                 </div>
                 <table className="mt-2 w-full text-sm">
-                  <thead className="text-label text-subtle uppercase">
+                  <thead className={tableHead}>
                     <tr>
-                      <th className="py-1 text-left font-semibold">Player</th>
+                      <th className="text-left">Player</th>
                       {stats.map((s) => (
-                        <th key={s.key} title={s.label} className="py-1 font-semibold">
+                        <th key={s.key} title={s.label}>
                           {s.short}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-line-soft">
+                  <tbody className={tableBody}>
                     {team.players.map((p) => (
                       <tr key={p.id}>
-                        <td className="py-1.5 pr-2">
+                        <td className="pr-2">
                           <span className="block truncate font-medium text-ink">{p.name}</span>
                           <span className="block text-xs text-subtle">{p.position}</span>
                         </td>
                         {stats.map((s) => (
-                          <td key={s.key} className="py-1.5 text-center">
+                          <td key={s.key} className="text-center">
                             <input
                               name={`${p.id}:${s.key}`}
                               type="number"
@@ -104,7 +104,8 @@ export default function MatchSheet({ title, teams, score, stats, lines, onSave, 
                               max={99}
                               defaultValue={lines[p.id]?.[s.key] || ""}
                               aria-label={`${p.name} ${s.label}`}
-                              className="w-11 rounded-chip bg-well-strong px-1 py-1 text-center font-semibold outline-hidden focus:ring-2 focus:ring-brand/40"
+                              inputMode="numeric"
+                              className={numberFieldClass}
                             />
                           </td>
                         ))}
@@ -117,8 +118,8 @@ export default function MatchSheet({ title, teams, score, stats, lines, onSave, 
           })}
         </div>
         <div className="mt-4 flex items-center justify-end gap-3 border-t border-line-soft pt-3">
-          {saved && <span className="text-sm font-medium text-success">Saved — player profiles updated.</span>}
-          <Button variant="accent" size="sm" className="py-2!">
+          {saved && <span role="status" className="text-sm font-medium text-success">Saved — player profiles updated.</span>}
+          <Button variant="accent" size="sm">
             Save player stats
           </Button>
         </div>
