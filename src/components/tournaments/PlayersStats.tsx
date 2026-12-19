@@ -71,7 +71,7 @@ export default function PlayersStats() {
                         type="button"
                         title={`Sort by ${c.label}`}
                         onClick={() => setSortKey(c.key)}
-                        className={`-mx-1 inline-flex min-h-8 items-center gap-0.5 rounded-chip px-1 uppercase transition-colors ${sortKey === c.key ? "text-brand-strong" : "hover:text-ink"}`}
+                        className={`-mx-1 inline-flex min-h-8 min-w-7 items-center justify-center gap-0.5 rounded-chip px-1 uppercase transition-colors ${sortKey === c.key ? "text-brand-strong" : "hover:text-ink"}`}
                       >
                         {c.short}
                         {sortKey === c.key && <ArrowDown size={12} aria-hidden />}

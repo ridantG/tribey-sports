@@ -40,11 +40,11 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
       </div>
 
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[560px] text-left text-sm">
+        <table className="w-full text-left text-sm">
           <thead className={tableHead}>
             <tr>
               <th>Team</th>
-              <th>Captain</th>
+              <th className="hidden md:table-cell">Captain</th>
               <th>Squad</th>
               <th>Status</th>
               {!locked && <th className="text-right">Actions</th>}
@@ -60,8 +60,9 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
                     <td className="pr-3">
                       <div className="font-semibold text-ink">{t.name}</div>
                       <div className="text-xs text-subtle">{t.department}</div>
+                      <div className="text-xs text-subtle md:hidden">Captain: {captain?.name}</div>
                     </td>
-                    <td className="pr-3">
+                    <td className="hidden pr-3 md:table-cell">
                       <div className="text-ink">{captain?.name}</div>
                       <div className="text-xs text-subtle">{t.phone}</div>
                     </td>

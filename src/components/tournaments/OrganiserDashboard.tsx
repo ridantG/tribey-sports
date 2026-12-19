@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarClock, ChevronRight, GraduationCap, Link2, Megaphone, RotateCcw, Swords, Users } from "lucide-react";
+import { CalendarClock, Check, ChevronRight, GraduationCap, Link2, Megaphone, RotateCcw, Swords, Users } from "lucide-react";
 import { Button, Card, CardHeader, Empty, Notice, Segmented, StatTile, btn, linkClass } from "@/components/ui";
 import type { Team } from "@/lib/tournament-data";
 import Announcements from "./Announcements";
@@ -48,16 +48,16 @@ export default function OrganiserDashboard() {
         sub={`${t.dates} • ${t.venue} • ${t.awards}`}
         actions={
           <>
-            <Button variant="outline" size="sm" onClick={copyLink}>
-              <Link2 size={13} /> {copied ? "Link copied!" : "Copy registration link"}
+            <Button variant="outline" size="sm" onClick={copyLink} aria-live="polite">
+              {copied ? <Check className="text-success" /> : <Link2 />} {copied ? "Link copied" : "Copy registration link"}
             </Button>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               title="Restore the original mock data"
               onClick={() => confirm("Reset all registrations, results and stats to the demo data?") && reset()}
             >
-              <RotateCcw size={13} /> Reset demo
+              <RotateCcw /> Reset demo
             </Button>
           </>
         }

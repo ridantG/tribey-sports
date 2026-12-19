@@ -166,7 +166,7 @@ export function Button({
 }
 
 /** Inline text link with brand colour, e.g. "All fixtures ›". */
-export const linkClass = "inline-flex items-center gap-0.5 text-sm font-semibold text-brand underline-offset-4 hover:text-brand-strong hover:underline";
+export const linkClass = "inline-flex min-h-8 items-center gap-0.5 text-sm font-semibold text-brand underline-offset-4 hover:text-brand-strong hover:underline";
 
 /** Filter chip. */
 export function Pill({ active = false, onClick, children }: { active?: boolean; onClick?: () => void; children: ReactNode }) {
@@ -253,7 +253,7 @@ export function Notice({
         {title && <div className="font-semibold">{title}</div>}
         {children}
       </div>
-      {action && <div className="shrink-0 self-center">{action}</div>}
+      {action && <div className="w-full pl-0 sm:w-auto sm:self-center">{action}</div>}
     </div>
   );
 }
