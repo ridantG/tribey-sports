@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BookOpen, ChartColumn, LayoutGrid, Network, Plus, Shirt } from "lucide-react";
+import { btn } from "@/components/ui";
 import { ConsoleFrame, SideCard, TournamentTopBar } from "@/components/tournaments/Console";
 import { TournamentProvider } from "@/components/tournaments/TournamentStore";
 import { loadTournament, tournaments } from "@/lib/tournament-data";
@@ -14,7 +15,7 @@ export default async function TournamentLayout({ params, children }: LayoutProps
   const nav = [
     { href: `${base}/organiser`, label: "Overview", icon: <LayoutGrid size={15} /> },
     { href: `${base}/fixtures`, label: "Fixtures & Matches", icon: <Network size={15} /> },
-    { href: `${base}/standings`, label: "Standings & Stats", icon: <ChartColumn size={15} /> },
+    { href: `${base}/standings`, label: "Standings & Stats", icon: <ChartColumn size={15} />, match: `${base}/players` },
     { href: `${base}/rules`, label: "Rules & Info", icon: <BookOpen size={15} /> },
     { href: `${base}/participant`, label: "Player Hub", icon: <Shirt size={15} /> },
   ];
@@ -23,16 +24,14 @@ export default async function TournamentLayout({ params, children }: LayoutProps
     <TournamentProvider tournament={t}>
       <ConsoleFrame
         nav={nav}
+        navLabel="This tournament"
         top={<TournamentTopBar options={tournaments.map(({ id, name }) => ({ id, name }))} />}
         footer={
           <>
             <SideCard title={t.venue} sub={`${t.pitches} pitch${t.pitches > 1 ? "es" : ""} • ${t.dates}`} status={t.status === "completed" ? undefined : "Active"} />
             <SideCard title="Host a tournament" sub="Format, venue, rules & eligibility in 4 steps">
-              <Link
-                href="/tournaments/host"
-                className="mt-2 flex items-center justify-center gap-1.5 rounded-chip border border-line bg-surface py-1.5 text-xs font-semibold text-body hover:border-line-strong"
-              >
-                <Plus size={13} /> New tournament
+              <Link href="/tournaments/host" className={`${btn("outline", "sm")} mt-3 w-full`}>
+                <Plus /> New tournament
               </Link>
             </SideCard>
           </>

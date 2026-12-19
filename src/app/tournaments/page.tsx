@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, GraduationCap, MapPin, Plus, Radio, Trophy, Users } from "lucide-react";
-import { Card, StatTile, btn } from "@/components/ui";
+import { Badge, Card, StatTile, btn } from "@/components/ui";
 import { ConsoleFrame, PageHeader, SideCard } from "@/components/tournaments/Console";
 import { hubNav } from "@/components/tournaments/hubNav";
 import StatusBadge from "@/components/tournaments/StatusBadge";
@@ -16,12 +16,15 @@ export default function TournamentsPage() {
       footer={<SideCard title={COLLEGE} sub="Campus Sports Council" status="Active" />}
       top={
         <>
-          <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <GraduationCap size={16} className="text-brand" /> {COLLEGE}
+          <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
+            <GraduationCap size={18} className="shrink-0 text-brand" /> <span className="truncate">{COLLEGE}</span>
           </span>
-          <span className="rounded-full bg-well-strong px-2 py-1 text-xs font-semibold text-muted">Inter-college & inter-department sports</span>
+          <span className="hidden md:inline-flex">
+            <Badge tone="neutral">Inter-college & inter-department sports</Badge>
+          </span>
           <Link href="/tournaments/host" className={`${btn("accent", "sm")} ml-auto`}>
-            <Plus size={13} /> Host a tournament
+            <Plus /> <span className="sm:hidden">Host</span>
+            <span className="hidden sm:inline">Host a tournament</span>
           </Link>
         </>
       }

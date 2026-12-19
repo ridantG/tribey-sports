@@ -43,7 +43,7 @@ export default function PlayerProfile({ playerId }: { playerId: string }) {
 
       <Card className="flex flex-wrap items-center gap-4 p-5 sm:gap-5 sm:p-6">
         <Avatar name={p.name} accent className="h-16 w-16 text-xl sm:h-20 sm:w-20 sm:text-2xl" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-52">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-3xl leading-tight font-bold text-ink sm:text-4xl">{p.name}</h1>
             {p.id === me?.id && <Badge tone="solid">You</Badge>}
@@ -62,7 +62,7 @@ export default function PlayerProfile({ playerId }: { playerId: string }) {
           </div>
         </div>
         {rank > 0 && (
-          <div className="text-right">
+          <div className="flex w-full items-center justify-between gap-3 border-t border-line-soft pt-4 sm:block sm:w-auto sm:border-0 sm:pt-0 sm:text-right">
             <div className={labelClass}>{primary.label} rank</div>
             <div className="font-display text-5xl leading-none font-bold text-brand">#{rank}</div>
             <div className="text-xs text-subtle">of {confirmed.length} players</div>
