@@ -12,7 +12,7 @@ export default function PlayerProfile({ playerId }: { playerId: string }) {
   const rec = records.get(playerId);
 
   const back = (
-    <Link href={`${base}/standings#players`} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900">
+    <Link href={`${base}/standings#players`} className="inline-flex items-center gap-1 text-sm font-semibold text-subtle hover:text-ink">
       <ChevronLeft size={14} /> All players
     </Link>
   );
@@ -21,7 +21,7 @@ export default function PlayerProfile({ playerId }: { playerId: string }) {
     return (
       <div className="space-y-3">
         {back}
-        <Card className="p-6 text-center text-sm text-slate-500">This player isn&apos;t registered in {t.name}.</Card>
+        <Card className="p-6 text-center text-sm text-subtle">This player isn&apos;t registered in {t.name}.</Card>
       </div>
     );
   }
@@ -45,33 +45,33 @@ export default function PlayerProfile({ playerId }: { playerId: string }) {
         <Avatar name={p.name} accent className="h-16 w-16 text-xl" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-2xl font-semibold text-slate-900">{p.name}</h2>
+            <h2 className="text-2xl font-semibold text-ink">{p.name}</h2>
             {p.id === me?.id && <Badge tone="solid">You</Badge>}
             {p.id === team.captainId && <Badge>Captain</Badge>}
           </div>
-          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
             <span className="flex items-center gap-1.5">
-              <Hash size={13} className="text-brand-orange" /> {p.rollNo}
+              <Hash size={13} className="text-brand" /> {p.rollNo}
             </span>
             <span className="flex items-center gap-1.5">
-              <GraduationCap size={13} className="text-brand-orange" /> {p.department} • Year {p.year}
+              <GraduationCap size={13} className="text-brand" /> {p.department} • Year {p.year}
             </span>
             <span className="flex items-center gap-1.5">
-              <Shirt size={13} className="text-brand-orange" /> {p.position} • {team.name}
+              <Shirt size={13} className="text-brand" /> {p.position} • {team.name}
             </span>
           </div>
         </div>
         {rank > 0 && (
           <div className="text-right">
-            <div className="text-[10px] font-bold tracking-wide text-slate-600 uppercase">{primary.label} rank</div>
-            <div className="text-3xl font-semibold text-brand-orange">#{rank}</div>
-            <div className="text-[11px] text-slate-500">of {confirmed.length} players</div>
+            <div className="text-label font-semibold text-muted uppercase">{primary.label} rank</div>
+            <div className="text-3xl font-semibold text-brand">#{rank}</div>
+            <div className="text-xs text-subtle">of {confirmed.length} players</div>
           </div>
         )}
       </Card>
 
       {team.status !== "approved" && (
-        <Card className="p-4 text-xs text-slate-600">
+        <Card className="p-4 text-sm text-muted">
           {team.name} is <b>{team.status}</b> — stats start counting once the team is confirmed and plays its first match.
         </Card>
       )}
@@ -80,22 +80,22 @@ export default function PlayerProfile({ playerId }: { playerId: string }) {
         {tiles.map((tile, i) => (
           <div
             key={tile.label}
-            className={`rounded-xl border p-3 ${i === 3 ? "border-brand-orange/10 bg-brand-orange/10" : "border-slate-100 bg-white"}`}
+            className={`rounded-card border p-3 ${i === 3 ? "border-brand-line bg-brand-soft" : "border-line-soft bg-surface"}`}
           >
-            <div className={`text-[10px] font-semibold tracking-wide uppercase ${i === 3 ? "text-brand-orange" : "text-slate-500"}`}>{tile.label}</div>
-            <div className={`mt-1 text-2xl leading-tight font-semibold ${i === 3 ? "text-brand-orange" : "text-slate-900"}`}>{tile.value}</div>
+            <div className={`text-label font-semibold uppercase ${i === 3 ? "text-brand" : "text-subtle"}`}>{tile.label}</div>
+            <div className={`mt-1 text-2xl leading-tight font-semibold ${i === 3 ? "text-brand" : "text-ink"}`}>{tile.value}</div>
           </div>
         ))}
       </div>
 
       <Card className="p-4">
-        <h3 className="font-semibold text-slate-900">Match log</h3>
+        <h3 className="font-semibold text-ink">Match log</h3>
         {rec.games.length === 0 ? (
-          <p className="mt-3 text-xs text-slate-500">No matches played yet.</p>
+          <p className="mt-3 text-sm text-subtle">No matches played yet.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[480px] text-left text-xs">
-              <thead className="text-[10px] tracking-wide text-slate-500 uppercase">
+            <table className="w-full min-w-[480px] text-left text-sm">
+              <thead className="text-label text-subtle uppercase">
                 <tr>
                   <th className="py-2 font-semibold">Stage</th>
                   <th className="py-2 font-semibold">Opponent</th>
@@ -107,18 +107,18 @@ export default function PlayerProfile({ playerId }: { playerId: string }) {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line-soft">
                 {rec.games.map((g) => (
                   <tr key={g.key}>
-                    <td className="py-2 pr-3 text-slate-600">{g.stage}</td>
-                    <td className="py-2 pr-3 font-medium text-slate-900">{g.opponent.name}</td>
+                    <td className="py-2 pr-3 text-muted">{g.stage}</td>
+                    <td className="py-2 pr-3 font-medium text-ink">{g.opponent.name}</td>
                     <td className="py-2 pr-3">
                       <Badge tone={g.won ? "green" : "neutral"}>
                         {g.won ? "W" : g.score[0] === g.score[1] ? "D" : "L"} {g.score[0]}–{g.score[1]}
                       </Badge>
                     </td>
                     {t.stats.map((s) => (
-                      <td key={s.key} className={`py-2 text-center tabular-nums ${g.line[s.key] ? "font-bold text-slate-900" : "text-slate-400"}`}>
+                      <td key={s.key} className={`py-2 text-center tabular-nums ${g.line[s.key] ? "font-bold text-ink" : "text-subtle"}`}>
                         {g.line[s.key] ?? 0}
                       </td>
                     ))}

@@ -33,17 +33,17 @@ export default function MatchdayOps() {
   const rain = useRain(t.coords);
   const left = today.filter((s) => !s.m.score).length;
   const likely = typeof rain === "object" && rain.max >= 50;
-  const btn = "rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-slate-300 disabled:opacity-40";
+  const btn = "rounded-chip border border-line bg-surface px-2 py-1 text-xs font-semibold text-body hover:border-line-strong disabled:opacity-40";
 
   return (
     <Card className="mt-4 p-4">
       <CardHeader title="Matchday Operations" sub={today.length ? `${today[0].when.split(" • ")[0]} • ${left} of ${today.length} matches left` : "No matches scheduled"} />
       <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className={`rounded-lg border p-3 ${t.delayMins ? "border-amber-200 bg-amber-50/60" : "border-emerald-100 bg-emerald-50/50"}`}>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+        <div className={`rounded-control border p-3 ${t.delayMins ? "border-warning-line bg-warning-soft" : "border-success-line bg-success-soft"}`}>
+          <div className="flex items-center gap-1.5 text-xs font-medium text-subtle">
             <Clock size={13} /> Schedule
           </div>
-          <div className={`mt-1 text-base font-semibold ${t.delayMins ? "text-amber-800" : "text-emerald-700"}`}>
+          <div className={`mt-1 text-base font-semibold ${t.delayMins ? "text-warning" : "text-success"}`}>
             {t.delayMins ? `Running ${t.delayMins} min late` : "Running on schedule"}
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -58,24 +58,24 @@ export default function MatchdayOps() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-100 p-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+        <div className="rounded-control border border-line-soft p-3">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-subtle">
             <Hourglass size={13} /> Day ends (estimate)
           </div>
-          <div className="mt-1 text-base font-semibold text-slate-900">{dayEnd ? `~${dayEnd}` : "—"}</div>
-          <p className="mt-2 text-[11px] text-slate-500">
+          <div className="mt-1 text-base font-semibold text-ink">{dayEnd ? `~${dayEnd}` : "—"}</div>
+          <p className="mt-2 text-xs text-subtle">
             {dayEnd ? `Last kick-off + ${t.matchMins} min slot${t.delayMins ? `, incl. ${t.delayMins} min delay` : ""}` : "Nothing left to play today"}
           </p>
         </div>
 
-        <div className={`rounded-lg border p-3 ${likely ? "border-sky-200 bg-sky-50/70" : "border-slate-100"}`}>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+        <div className={`rounded-control border p-3 ${likely ? "border-info-line bg-info-soft" : "border-line-soft"}`}>
+          <div className="flex items-center gap-1.5 text-xs font-medium text-subtle">
             <CloudRain size={13} /> Rain chance • next 6 h
           </div>
-          <div className={`mt-1 text-base font-semibold ${likely ? "text-sky-800" : "text-slate-900"}`}>
+          <div className={`mt-1 text-base font-semibold ${likely ? "text-info" : "text-ink"}`}>
             {rain === "loading" ? "Checking…" : rain === "error" ? "Forecast unavailable" : `${rain.max}%${likely ? " — rain likely" : ""}`}
           </div>
-          {typeof rain === "object" && rain.max > 0 && <p className="text-[10px] text-slate-500">Peak around {rain.at} at {t.venue}</p>}
+          {typeof rain === "object" && rain.max > 0 && <p className="text-xs text-subtle">Peak around {rain.at} at {t.venue}</p>}
           <div className="mt-2 flex flex-wrap gap-1.5">
             {[30, 60].map((m) => (
               <button

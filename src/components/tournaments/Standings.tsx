@@ -25,8 +25,8 @@ export function GroupTable({ group, full = false, highlightId }: { group: Group;
   const head = "py-2 text-center font-semibold";
   return (
     <div className="overflow-x-auto">
-      <table className={`w-full text-left text-[11px] ${full ? "min-w-[480px]" : ""}`}>
-        <thead className="text-[10px] tracking-wide text-slate-400 uppercase">
+      <table className={`w-full text-left text-xs ${full ? "min-w-[480px]" : ""}`}>
+        <thead className="text-label text-subtle uppercase">
           <tr>
             <th className="w-7 py-2 font-semibold">{full ? "Pos" : ""}</th>
             <th className="py-2 font-semibold">{full ? "Club" : "Team"}</th>
@@ -35,28 +35,28 @@ export function GroupTable({ group, full = false, highlightId }: { group: Group;
             <th className={head}>D</th>
             <th className={head}>L</th>
             <th className={head}>GD</th>
-            <th className={`${head} text-slate-600`}>Pts</th>
+            <th className={`${head} text-muted`}>Pts</th>
             {full && <th className="py-2 text-right font-semibold">Status</th>}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line-soft">
           {group.table.map((r, i) => {
             const dq = out.has(r.team.id);
             const through = i < advance && !dq;
             const gd = r.gf - r.ga;
             const faded = dq || (group.complete && !through);
-            const dim = faded ? "text-slate-400" : "text-slate-700";
+            const dim = faded ? "text-subtle" : "text-body";
             return (
-              <tr key={r.team.id} className={r.team.id === highlightId ? "bg-brand-orange/5" : ""}>
-                <td className="py-2 text-slate-400">
-                  {full ? i + 1 : <span className={`ml-1 inline-block h-1.5 w-1.5 rounded-full ${through ? "bg-emerald-500" : "bg-slate-200"}`} />}
+              <tr key={r.team.id} className={r.team.id === highlightId ? "bg-brand-soft" : ""}>
+                <td className="py-2 text-subtle">
+                  {full ? i + 1 : <span className={`ml-1 inline-block h-1.5 w-1.5 rounded-full ${through ? "bg-success-solid" : "bg-line"}`} />}
                 </td>
                 <td className="py-2 pr-2">
                   <span className="flex items-center gap-2">
                     {full && <TeamMark name={r.team.name} accent={r.team.id === highlightId} />}
-                    <span className={`truncate font-medium ${faded ? "text-slate-400" : "text-slate-900"} ${dq ? "line-through" : ""}`}>{r.team.name}</span>
-                    {dq && <span className="rounded bg-red-50 px-1 text-[9px] font-bold text-red-700">DQ</span>}
-                    {!full && group.complete && through && <span className="rounded bg-emerald-50 px-1 text-[9px] font-bold text-emerald-700">{league ? "C" : "Q"}</span>}
+                    <span className={`truncate font-medium ${faded ? "text-subtle" : "text-ink"} ${dq ? "line-through" : ""}`}>{r.team.name}</span>
+                    {dq && <span className="rounded-chip bg-danger-soft px-1 text-xs font-bold text-danger">DQ</span>}
+                    {!full && group.complete && through && <span className="rounded-chip bg-success-soft px-1 text-xs font-bold text-success">{league ? "C" : "Q"}</span>}
                   </span>
                 </td>
                 {[r.p, r.w, r.d, r.l].map((v, k) => (
@@ -64,20 +64,20 @@ export function GroupTable({ group, full = false, highlightId }: { group: Group;
                     {v}
                   </td>
                 ))}
-                <td className={`py-2 text-center tabular-nums ${gd > 0 ? "text-emerald-700" : gd < 0 ? "text-red-600" : dim}`}>{gd > 0 ? `+${gd}` : gd}</td>
-                <td className="py-2 text-center font-bold text-slate-900 tabular-nums">{r.pts}</td>
+                <td className={`py-2 text-center tabular-nums ${gd > 0 ? "text-success" : gd < 0 ? "text-danger" : dim}`}>{gd > 0 ? `+${gd}` : gd}</td>
+                <td className="py-2 text-center font-bold text-ink tabular-nums">{r.pts}</td>
                 {full && (
-                  <td className="py-2 text-right text-[10px]">
+                  <td className="py-2 text-right text-xs">
                     {dq ? (
-                      <span className="font-semibold text-red-700">Disqualified</span>
+                      <span className="font-semibold text-danger">Disqualified</span>
                     ) : group.complete ? (
                       through ? (
-                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">{league ? "Champions" : `Q-Seed #${seeds.get(r.team.id)}`}</span>
+                        <span className="rounded-chip bg-success-soft px-1.5 py-0.5 font-semibold text-success">{league ? "Champions" : `Q-Seed #${seeds.get(r.team.id)}`}</span>
                       ) : (
-                        <span className="text-slate-400">{league ? `${i + 1}${["st", "nd", "rd"][i] ?? "th"} place` : "Eliminated"}</span>
+                        <span className="text-subtle">{league ? `${i + 1}${["st", "nd", "rd"][i] ?? "th"} place` : "Eliminated"}</span>
                       )
                     ) : (
-                      <span className="text-slate-500">{through ? (league ? "Leading" : "On course") : "Chasing"}</span>
+                      <span className="text-subtle">{through ? (league ? "Leading" : "On course") : "Chasing"}</span>
                     )}
                   </td>
                 )}
@@ -98,29 +98,29 @@ export function Leaderboard({ stat, n = 5, title }: { stat: StatDef; n?: number;
     <Card className="p-4">
       <CardHeader title={title ?? `Most ${stat.label}`} sub={`Tournament leaders • ${stat.label.toLowerCase()}`} icon={<Medal size={14} />} />
       {top.length === 0 ? (
-        <p className="mt-3 text-xs text-slate-500">No {stat.label.toLowerCase()} recorded yet.</p>
+        <p className="mt-3 text-sm text-subtle">No {stat.label.toLowerCase()} recorded yet.</p>
       ) : (
         <ol className="mt-3 space-y-1">
           {top.map((r, i) => (
             <li key={r.player.id}>
               <Link
                 href={`/tournaments/${t.id}/players/${r.player.id}`}
-                className={`flex items-center gap-2.5 rounded-lg px-2 py-2 ${i === 0 ? "bg-amber-50/70" : "hover:bg-slate-50"}`}
+                className={`flex items-center gap-2.5 rounded-control px-2 py-2 ${i === 0 ? "bg-gold-soft" : "hover:bg-well"}`}
               >
-                <span className={`w-3 text-[11px] font-bold ${i === 0 ? "text-amber-700" : "text-slate-400"}`}>{i + 1}</span>
+                <span className={`w-3 text-xs font-bold ${i === 0 ? "text-gold" : "text-subtle"}`}>{i + 1}</span>
                 <Avatar name={r.player.name} accent={i === 0} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-semibold text-slate-900">
+                  <span className="block truncate text-sm font-semibold text-ink">
                     {r.player.name}
-                    {r.player.id === me?.id && <span className="text-brand-orange"> (You)</span>}
+                    {r.player.id === me?.id && <span className="text-brand"> (You)</span>}
                   </span>
-                  <span className="block truncate text-[10px] text-slate-500">
+                  <span className="block truncate text-xs text-subtle">
                     {r.team.name} • {r.player.position}
                   </span>
                 </span>
                 <span className="text-right">
-                  <span className="block text-sm font-bold text-slate-900 tabular-nums">{r.totals[stat.key]}</span>
-                  <span className="block text-[10px] text-slate-400">in {r.played} matches</span>
+                  <span className="block text-sm font-bold text-ink tabular-nums">{r.totals[stat.key]}</span>
+                  <span className="block text-xs text-subtle">in {r.played} matches</span>
                 </span>
               </Link>
             </li>
@@ -171,7 +171,7 @@ export default function Standings() {
                 options={[{ value: "all", label: "All groups" }, ...groups.map((g) => ({ value: g.letter, label: `Group ${g.letter}` }))]}
               />
             )}
-            <Link href={`${base}/rules`} className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:border-slate-300">
+            <Link href={`${base}/rules`} className="flex items-center gap-1 rounded-control border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-muted hover:border-line-strong">
               <Scale size={12} /> Tie-breaker rules
             </Link>
           </>
@@ -208,11 +208,11 @@ export default function Standings() {
           {shown.map((g) => (
             <Card key={g.letter} className="p-4">
               <CardHeader
-                icon={<span className="text-[10px] font-bold">{league ? "L" : `G${g.letter}`}</span>}
+                icon={<span className="text-xs font-bold">{league ? "L" : `G${g.letter}`}</span>}
                 title={league ? "League Table" : `Group ${g.letter}`}
                 sub={`${t.venue} • ${(g.teams.length * (g.teams.length - 1)) / 2} fixtures`}
                 action={
-                  <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${g.complete ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                  <span className={`rounded-chip px-1.5 py-0.5 text-xs font-semibold ${g.complete ? "bg-success-soft text-success" : "bg-well-strong text-muted"}`}>
                     {g.complete ? (league ? "Final table" : `2 / ${g.teams.length} advanced`) : "In progress"}
                   </span>
                 }
@@ -225,18 +225,18 @@ export default function Standings() {
         </div>
       ) : (
         <Card className="flex items-center justify-between gap-3 p-4">
-          <span className="flex items-center gap-2 text-xs text-slate-600">
-            <Network size={15} className="text-brand-orange" /> Knockout only — there is no table. Every tie is on the bracket.
+          <span className="flex items-center gap-2 text-sm text-muted">
+            <Network size={15} className="text-brand" /> Knockout only — there is no table. Every tie is on the bracket.
           </span>
-          <Link href={`${base}/fixtures`} className="flex items-center text-xs font-semibold text-brand-orange">
+          <Link href={`${base}/fixtures`} className="flex items-center text-sm font-semibold text-brand">
             Open bracket <ChevronRight size={13} />
           </Link>
         </Card>
       )}
 
-      <h2 className="mt-6 mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
-        <Trophy size={15} className="text-brand-orange" /> Achievements
-        <span className="text-[11px] font-normal text-slate-500">from match scoresheets</span>
+      <h2 className="mt-6 mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
+        <Trophy size={15} className="text-brand" /> Achievements
+        <span className="text-xs font-normal text-subtle">from match scoresheets</span>
       </h2>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {achievements.map((s, i) => (

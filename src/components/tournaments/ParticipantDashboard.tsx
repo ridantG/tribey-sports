@@ -30,8 +30,8 @@ export default function ParticipantDashboard() {
       {!myTeam ? (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">You&apos;re not registered for this tournament</h2>
-            <p className="text-xs text-slate-600">
+            <h2 className="text-base font-semibold text-ink">You&apos;re not registered for this tournament</h2>
+            <p className="text-sm text-muted">
               {t.status === "open" ? `Registrations close ${t.closes}. Grab a slot for your squad.` : "Registrations are closed — follow the action below."}
             </p>
           </div>
@@ -44,7 +44,7 @@ export default function ParticipantDashboard() {
       ) : nextMine ? (
         <NextMatch slot={nextMine} teamId={myTeam.id} venue={t.venue} />
       ) : (
-        <Card className={`flex items-center justify-between gap-4 p-5 ${champion?.id === myTeam.id ? "border-amber-200 bg-amber-50" : ""}`}>
+        <Card className={`flex items-center justify-between gap-4 p-5 ${champion?.id === myTeam.id ? "border-gold-line bg-gold-soft" : ""}`}>
           <div>
             <Badge tone={champion?.id === myTeam.id ? "solid" : "neutral"}>
               {champion?.id === myTeam.id
@@ -57,7 +57,7 @@ export default function ParticipantDashboard() {
                       ? "Group stage"
                       : "Campaign over"}
             </Badge>
-            <h2 className="mt-2 text-xl font-semibold text-slate-900">
+            <h2 className="mt-2 text-xl font-semibold text-ink">
               {champion?.id === myTeam.id
                 ? `${myTeam.name} are champions!`
                 : mine.length === 0
@@ -68,7 +68,7 @@ export default function ParticipantDashboard() {
                       ? `Finished #${myPos + 1} in the league`
                       : `Knocked out in the ${mine.at(-1)!.group !== undefined ? "group stage" : mine.at(-1)!.stage}`}
             </h2>
-            <p className="text-xs text-slate-600">
+            <p className="text-sm text-muted">
               {champion?.id === myTeam.id
                 ? "Collect your trophy at the closing ceremony."
                 : myTeam.status === "pending"
@@ -80,7 +80,7 @@ export default function ParticipantDashboard() {
                       : "Thanks for playing — see you next season."}
             </p>
           </div>
-          {champion?.id === myTeam.id ? <Crown size={36} className="text-amber-600" /> : <Shield size={36} className="text-slate-300" />}
+          {champion?.id === myTeam.id ? <Crown size={36} className="text-gold" /> : <Shield size={36} className="text-faint" />}
         </Card>
       )}
 
@@ -104,16 +104,16 @@ export default function ParticipantDashboard() {
                 title="My Stats"
                 sub={`${me.position} • ${myTeam?.name}`}
                 action={
-                  <Link href={`${base}/players/${me.id}`} className="flex items-center text-[11px] font-semibold text-brand-orange">
+                  <Link href={`${base}/players/${me.id}`} className="flex items-center text-xs font-semibold text-brand">
                     Full profile <ChevronRight size={13} />
                   </Link>
                 }
               />
               <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {[["Played", myRecord.played], ["Won", myRecord.won], ...t.stats.map((s) => [s.label, myRecord.totals[s.key]] as const)].map(([label, value], i) => (
-                  <div key={label} className={`rounded-lg border p-3 ${i === 2 ? "border-brand-orange/20 bg-brand-orange/5" : "border-slate-100"}`}>
-                    <div className={`text-[10px] font-semibold uppercase ${i === 2 ? "text-brand-orange" : "text-slate-500"}`}>{label}</div>
-                    <div className={`mt-1 text-xl font-semibold tabular-nums ${i === 2 ? "text-brand-orange" : "text-slate-900"}`}>{value}</div>
+                  <div key={label} className={`rounded-control border p-3 ${i === 2 ? "border-brand-line bg-brand-soft" : "border-line-soft"}`}>
+                    <div className={`text-label font-semibold uppercase ${i === 2 ? "text-brand" : "text-subtle"}`}>{label}</div>
+                    <div className={`mt-1 text-xl font-semibold tabular-nums ${i === 2 ? "text-brand" : "text-ink"}`}>{value}</div>
                   </div>
                 ))}
               </div>
@@ -136,11 +136,11 @@ export default function ParticipantDashboard() {
                   <Link
                     key={p.id}
                     href={`${base}/players/${p.id}`}
-                    className={`rounded-md border px-2.5 py-1.5 text-[11px] hover:border-slate-300 ${p.id === me?.id ? "border-brand-orange/40 bg-brand-orange/5" : "border-slate-200"}`}
+                    className={`rounded-chip border px-2.5 py-1.5 text-xs hover:border-line-strong ${p.id === me?.id ? "border-brand-line bg-brand-soft" : "border-line"}`}
                   >
-                    <span className="mr-1 text-slate-400">{i + 1}.</span>
-                    <span className="font-medium text-slate-800">{p.name}</span>
-                    <span className="text-slate-400">
+                    <span className="mr-1 text-subtle">{i + 1}.</span>
+                    <span className="font-medium text-ink">{p.name}</span>
+                    <span className="text-subtle">
                       {p.id === myTeam.captainId ? " (C)" : ""}
                       {p.position === "Goalkeeper" ? " (GK)" : ""}
                     </span>
@@ -162,28 +162,28 @@ export default function ParticipantDashboard() {
                   const score = s.m.score && [s.m.score[us], s.m.score[1 - us]];
                   const res = score && (score[0] > score[1] ? "W" : score[0] < score[1] ? "L" : "D");
                   return (
-                    <li key={s.key} className={`rounded-lg border px-3 py-2 ${s === nextMine ? "border-brand-orange/40 bg-brand-orange/5" : "border-slate-100"}`}>
-                      <div className="flex items-center justify-between text-[10px] font-semibold tracking-wide uppercase">
-                        <span className={s === nextMine ? "text-brand-orange" : "text-slate-400"}>
+                    <li key={s.key} className={`rounded-control border px-3 py-2 ${s === nextMine ? "border-brand-line bg-brand-soft" : "border-line-soft"}`}>
+                      <div className="flex items-center justify-between text-label font-semibold uppercase">
+                        <span className={s === nextMine ? "text-brand" : "text-subtle"}>
                           {s.stage}
                           {s === nextMine && " • Next"}
                         </span>
                         {res ? (
-                          <span className={res === "W" ? "text-emerald-700" : res === "L" ? "text-red-600" : "text-slate-500"}>
+                          <span className={res === "W" ? "text-success" : res === "L" ? "text-danger" : "text-subtle"}>
                             {res} {score[0]}–{score[1]}
                           </span>
                         ) : (
-                          <span className="text-slate-500 normal-case">Pitch {s.pitch}</span>
+                          <span className="text-subtle normal-case">Pitch {s.pitch}</span>
                         )}
                       </div>
-                      <div className="mt-0.5 text-xs font-medium text-slate-900">vs {opp?.name ?? "TBD"}</div>
-                      {!res && <div className="text-[10px] text-slate-500">{s.when}</div>}
+                      <div className="mt-0.5 text-sm font-medium text-ink">vs {opp?.name ?? "TBD"}</div>
+                      {!res && <div className="text-xs text-subtle">{s.when}</div>}
                     </li>
                   );
                 })}
               </ol>
               {advancesTo && (
-                <p className="mt-2 flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+                <p className="mt-2 flex items-center gap-1.5 text-label font-semibold text-subtle uppercase">
                   <ArrowDown size={12} /> {nextMine?.group !== undefined ? "Top 2" : "Winner"} advances to the {advancesTo}
                 </p>
               )}
@@ -209,15 +209,15 @@ export default function ParticipantDashboard() {
           <Announcements items={t.announcements} />
 
           <Link href={`${base}/rules`} className="block">
-            <Card className="flex items-center gap-3 p-4 hover:border-slate-300">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-orange/10 text-brand-orange">
+            <Card className="flex items-center gap-3 p-4 hover:border-line-strong">
+              <span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-soft text-brand">
                 <BookOpen size={15} />
               </span>
               <span className="flex-1">
-                <span className="block text-sm font-semibold text-slate-900">Rules & Code of Conduct</span>
-                <span className="block text-[11px] text-slate-500">{t.rules.length} sections • format, cards, walkovers</span>
+                <span className="block text-sm font-semibold text-ink">Rules & Code of Conduct</span>
+                <span className="block text-xs text-subtle">{t.rules.length} sections • format, cards, walkovers</span>
               </span>
-              <ChevronRight size={15} className="text-slate-400" />
+              <ChevronRight size={15} className="text-subtle" />
             </Card>
           </Link>
         </div>
@@ -232,42 +232,42 @@ function NextMatch({ slot, teamId, venue }: { slot: Slot; teamId: string; venue:
   const [day, time] = slot.when.split(" • ");
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/60 px-5 py-2.5 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft bg-well px-5 py-2.5 text-xs">
         <span className="flex items-center gap-2">
-          <span className="rounded bg-brand-orange/10 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-brand-orange uppercase">Your next match</span>
-          <span className="text-slate-600">{slot.stage}</span>
+          <span className="rounded-chip bg-brand-soft px-1.5 py-0.5 text-label font-semibold text-brand-strong uppercase">Your next match</span>
+          <span className="text-muted">{slot.stage}</span>
         </span>
-        <span className="text-slate-500">{slot.when}</span>
+        <span className="text-subtle">{slot.when}</span>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-6 sm:gap-4 sm:px-5">
         <div className="flex items-center justify-end gap-3 text-right">
           <div className="min-w-0">
-            <div className="text-[10px] font-semibold tracking-wide text-brand-orange uppercase">Your squad</div>
-            <div className="truncate text-lg font-semibold text-slate-900 sm:text-xl">{mine.name}</div>
+            <div className="text-label font-semibold text-brand uppercase">Your squad</div>
+            <div className="truncate text-lg font-semibold text-ink sm:text-xl">{mine.name}</div>
           </div>
           <TeamMark name={mine.name} accent />
         </div>
-        <div className="rounded-lg border border-slate-200 px-4 py-2 text-center">
-          <div className="text-[9px] font-semibold tracking-wide text-slate-400 uppercase">Kick-off</div>
-          <div className="text-xl font-bold whitespace-nowrap text-slate-900 tabular-nums">{time ?? "TBC"}</div>
-          <div className="text-[10px] text-slate-500">{day}</div>
+        <div className="rounded-control border border-line px-4 py-2 text-center">
+          <div className="text-label font-semibold text-subtle uppercase">Kick-off</div>
+          <div className="text-xl font-bold whitespace-nowrap text-ink tabular-nums">{time ?? "TBC"}</div>
+          <div className="text-xs text-subtle">{day}</div>
         </div>
         <div className="flex items-center gap-3">
           <TeamMark name={opp?.name ?? "?"} />
           <div className="min-w-0">
-            <div className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">Opponent</div>
-            <div className={`truncate text-lg font-semibold sm:text-xl ${opp ? "text-slate-900" : "text-slate-400 italic"}`}>{opp?.name ?? "TBD"}</div>
+            <div className="text-label font-semibold text-subtle uppercase">Opponent</div>
+            <div className={`truncate text-lg font-semibold sm:text-xl ${opp ? "text-ink" : "text-subtle italic"}`}>{opp?.name ?? "TBD"}</div>
           </div>
         </div>
       </div>
-      <div className="mx-5 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 px-4 py-3">
-        <span className="flex items-center gap-2.5 text-xs">
-          <MapPin size={15} className="text-brand-orange" />
+      <div className="mx-5 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-control border border-line-soft px-4 py-3">
+        <span className="flex items-center gap-2.5 text-sm">
+          <MapPin size={15} className="text-brand" />
           <span>
-            <span className="block font-semibold text-slate-900">
+            <span className="block font-semibold text-ink">
               {venue} • Pitch {slot.pitch}
             </span>
-            <span className="block text-[11px] text-slate-500">Report to the pitch desk 30 min before kick-off with your student ID</span>
+            <span className="block text-xs text-subtle">Report to the pitch desk 30 min before kick-off with your student ID</span>
           </span>
         </span>
         <a

@@ -31,12 +31,12 @@ export default function PlayersStats() {
         <SectionHeader
           title="All Players"
           icon={<Users size={18} />}
-          action={<span className="text-[10px] font-bold tracking-wide text-slate-500 uppercase">{all.length} players in confirmed teams</span>}
+          action={<span className="text-label font-semibold text-subtle uppercase">{all.length} players in confirmed teams</span>}
         />
         <Card className="p-4">
           <div className="flex flex-wrap gap-3">
             <label className="relative min-w-48 flex-1">
-              <Search size={14} className="absolute top-1/2 left-3 mt-0.5 -translate-y-1/2 text-slate-400" />
+              <Search size={14} className="absolute top-1/2 left-3 mt-0.5 -translate-y-1/2 text-subtle" />
               <input
                 type="search"
                 value={query}
@@ -59,8 +59,8 @@ export default function PlayersStats() {
           </div>
 
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left text-xs">
-              <thead className="text-[10px] tracking-wide text-slate-500 uppercase">
+            <table className="w-full min-w-[620px] text-left text-sm">
+              <thead className="text-label text-subtle uppercase">
                 <tr>
                   <th className="py-2 font-semibold">Player</th>
                   <th className="py-2 font-semibold">Team</th>
@@ -71,7 +71,7 @@ export default function PlayersStats() {
                         type="button"
                         title={`Sort by ${c.label}`}
                         onClick={() => setSortKey(c.key)}
-                        className={`inline-flex items-center gap-0.5 uppercase ${sortKey === c.key ? "text-brand-orange" : "hover:text-slate-900"}`}
+                        className={`inline-flex items-center gap-0.5 uppercase ${sortKey === c.key ? "text-brand" : "hover:text-ink"}`}
                       >
                         {c.short}
                         {sortKey === c.key && <ArrowDown size={10} />}
@@ -80,22 +80,22 @@ export default function PlayersStats() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line-soft">
                 {rows.map((r) => (
-                  <tr key={r.player.id} className={r.player.id === me?.id ? "bg-brand-orange/5" : ""}>
+                  <tr key={r.player.id} className={r.player.id === me?.id ? "bg-brand-soft" : ""}>
                     <td className="py-2 pr-3">
-                      <Link href={`${base}/players/${r.player.id}`} className="flex items-center gap-2.5 hover:text-brand-orange">
+                      <Link href={`${base}/players/${r.player.id}`} className="flex items-center gap-2.5 hover:text-brand">
                         <Avatar name={r.player.name} accent={r.player.id === me?.id} />
                         <span>
-                          <span className="block font-semibold text-slate-900">{r.player.name}</span>
-                          <span className="block text-[10px] text-slate-500">{r.player.rollNo}</span>
+                          <span className="block font-semibold text-ink">{r.player.name}</span>
+                          <span className="block text-xs text-subtle">{r.player.rollNo}</span>
                         </span>
                       </Link>
                     </td>
-                    <td className="py-2 pr-3 text-slate-700">{r.team.name}</td>
-                    <td className="py-2 pr-3 text-slate-600">{r.player.position}</td>
+                    <td className="py-2 pr-3 text-body">{r.team.name}</td>
+                    <td className="py-2 pr-3 text-muted">{r.player.position}</td>
                     {columns.map((c) => (
-                      <td key={c.key} className={`py-2 text-center tabular-nums ${sortKey === c.key ? "font-bold text-slate-900" : "text-slate-600"}`}>
+                      <td key={c.key} className={`py-2 text-center tabular-nums ${sortKey === c.key ? "font-bold text-ink" : "text-muted"}`}>
                         {value(r, c.key)}
                       </td>
                     ))}
@@ -103,7 +103,7 @@ export default function PlayersStats() {
                 ))}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={3 + columns.length} className="py-6 text-center text-slate-500">
+                    <td colSpan={3 + columns.length} className="py-6 text-center text-subtle">
                       No players match your search.
                     </td>
                   </tr>

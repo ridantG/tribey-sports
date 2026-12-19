@@ -71,7 +71,7 @@ export default function OrganiserDashboard() {
           unit={`/ ${t.slots}`}
           note={`${pending} pending approval • closes ${t.closes}`}
           progress={approved.length / t.slots}
-          bar="bg-emerald-500"
+          bar="bg-success-solid"
         />
         <StatTile
           label="Matches Played"
@@ -80,7 +80,7 @@ export default function OrganiserDashboard() {
           unit={`/ ${slots.length}`}
           note={champion ? `Champion: ${champion.name}` : `${Math.round((played / Math.max(1, slots.length)) * 100)}% • ${next?.stage ?? "awaiting draw"}`}
           progress={played / Math.max(1, slots.length)}
-          bar="bg-slate-900"
+          bar="bg-ink"
         />
         <StatTile
           label={next ? `Schedule • ${next.when.split(" • ")[0]}` : "Schedule"}
@@ -106,18 +106,18 @@ export default function OrganiserDashboard() {
       {t.status === "live" && <MatchdayOps />}
 
       {latest && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-card border border-warning-line bg-warning-soft px-4 py-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-warning-muted text-warning">
             <Megaphone size={15} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-slate-800">
-              <span className="mr-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">Latest update</span>
+            <p className="text-sm text-ink">
+              <span className="mr-2 rounded-chip bg-warning-muted px-1.5 py-0.5 text-xs font-semibold text-warning">Latest update</span>
               {latest.text}
             </p>
-            <p className="mt-0.5 text-[10px] text-slate-500">Posted {latest.at} • sent to all teams</p>
+            <p className="mt-0.5 text-xs text-subtle">Posted {latest.at} • sent to all teams</p>
           </div>
-          <a href="#community-pulse" className="no-print rounded-full bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:opacity-90">
+          <a href="#community-pulse" className="no-print rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">
             Post update
           </a>
         </div>
@@ -146,12 +146,12 @@ export default function OrganiserDashboard() {
               {shown.length ? (
                 shown.map((s) => row(s))
               ) : (
-                <p className="rounded-lg bg-slate-50 px-3 py-6 text-center text-xs text-slate-500">
+                <p className="rounded-control bg-well px-3 py-6 text-center text-sm text-subtle">
                   {champion ? `Tournament complete — ${champion.name} are champions.` : "No matches here yet. They appear once the draw is set."}
                 </p>
               )}
             </div>
-            <Link href={`/tournaments/${t.id}/fixtures`} className="mt-3 flex items-center justify-end text-[11px] font-semibold text-brand-orange">
+            <Link href={`/tournaments/${t.id}/fixtures`} className="mt-3 flex items-center justify-end text-xs font-semibold text-brand">
               All fixtures <ChevronRight size={13} />
             </Link>
           </Card>
@@ -170,7 +170,7 @@ export default function OrganiserDashboard() {
               <div className="mt-2">
                 <GroupTable group={group} />
               </div>
-              <Link href={`/tournaments/${t.id}/standings`} className="mt-2 flex items-center justify-end text-[11px] font-semibold text-brand-orange">
+              <Link href={`/tournaments/${t.id}/standings`} className="mt-2 flex items-center justify-end text-xs font-semibold text-brand">
                 Full standings <ChevronRight size={13} />
               </Link>
             </Card>

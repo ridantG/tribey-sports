@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <div className={`rounded-xl border border-slate-200/70 bg-white shadow-xs ${className}`}>{children}</div>;
+  return <div className={`rounded-card border border-line bg-surface shadow-card ${className}`}>{children}</div>;
 }
 
 /** Card title row: title + muted subtitle, optional icon and right-side action. */
@@ -9,10 +9,10 @@ export function CardHeader({ title, sub, icon, action }: { title: ReactNode; sub
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 items-start gap-2.5">
-        {icon && <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-orange/10 text-brand-orange">{icon}</span>}
+        {icon && <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">{icon}</span>}
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-          {sub && <p className="text-[11px] text-slate-500">{sub}</p>}
+          <h3 className="text-sm font-semibold text-ink">{title}</h3>
+          {sub && <p className="text-xs text-subtle">{sub}</p>}
         </div>
       </div>
       {action}
@@ -28,7 +28,7 @@ export function StatTile({
   note,
   icon,
   progress,
-  bar = "bg-brand-orange",
+  bar = "bg-brand",
 }: {
   label: string;
   value: ReactNode;
@@ -40,17 +40,17 @@ export function StatTile({
 }) {
   return (
     <Card className="p-4">
-      <div className="flex items-start justify-between gap-2 text-[11px] font-medium text-slate-500">
+      <div className="flex items-start justify-between gap-2 text-xs font-medium text-subtle">
         {label}
-        {icon && <span className="text-brand-orange">{icon}</span>}
+        {icon && <span className="text-brand">{icon}</span>}
       </div>
-      <div className="mt-2 text-2xl leading-none font-semibold text-slate-900 tabular-nums">
+      <div className="mt-2 text-2xl leading-none font-semibold text-ink tabular-nums">
         {value}
-        {unit && <span className="ml-1 text-sm font-normal text-slate-400">{unit}</span>}
+        {unit && <span className="ml-1 text-sm font-normal text-subtle">{unit}</span>}
       </div>
-      {note && <div className="mt-1.5 text-[11px] text-slate-500">{note}</div>}
+      {note && <div className="mt-1.5 text-xs text-subtle">{note}</div>}
       {progress !== undefined && (
-        <div className="mt-3 h-1 rounded-full bg-slate-100">
+        <div className="mt-3 h-1 rounded-full bg-well-strong">
           <div className={`h-full rounded-full ${bar}`} style={{ width: `${Math.min(1, Math.max(0, progress)) * 100}%` }} />
         </div>
       )}
@@ -71,15 +71,15 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-slate-100 p-0.5">
+    <div role="group" aria-label={label} className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-control bg-well-strong p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`rounded-md px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition ${
-            o.value === value ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+          className={`rounded-chip px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition ${
+            o.value === value ? "bg-surface text-ink shadow-card" : "text-subtle hover:text-ink"
           }`}
         >
           {o.label}
@@ -90,10 +90,10 @@ export function Segmented<T extends string>({
 }
 
 const badgeTones = {
-  soft: "bg-brand-orange/10 text-brand-orange",
-  solid: "bg-brand-orange text-white",
-  neutral: "bg-slate-100 text-slate-600",
-  green: "bg-emerald-50 text-emerald-700",
+  soft: "bg-brand-soft text-brand",
+  solid: "bg-brand text-white",
+  neutral: "bg-well-strong text-muted",
+  green: "bg-success-soft text-success",
 };
 
 export function Badge({
@@ -107,7 +107,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${badgeTones[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${badgeTones[tone]} ${className}`}
     >
       {children}
     </span>
@@ -115,12 +115,12 @@ export function Badge({
 }
 
 const btnVariants = {
-  primary: "bg-slate-900 text-white hover:opacity-90",
-  accent: "bg-brand-orange text-white hover:opacity-90",
-  outline: "border border-slate-300 text-slate-700 hover:bg-slate-50",
-  soft: "bg-slate-100 text-slate-700 hover:bg-slate-200",
+  primary: "bg-ink text-white hover:opacity-90",
+  accent: "bg-brand text-white hover:opacity-90",
+  outline: "border border-line-strong text-body hover:bg-well",
+  soft: "bg-well-strong text-body hover:bg-line",
 };
-const btnSizes = { md: "px-5 py-2.5 text-sm", sm: "px-3.5 py-1.5 text-xs" };
+const btnSizes = { md: "px-5 py-2.5 text-sm", sm: "px-3.5 py-1.5 text-sm" };
 
 type ButtonVariant = keyof typeof btnVariants;
 
@@ -144,8 +144,8 @@ export function Pill({ active = false, onClick, children }: { active?: boolean; 
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-        active ? "bg-slate-900 text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-slate-400"
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition ${
+        active ? "bg-ink text-white" : "border border-line bg-surface text-muted hover:border-field-line"
       }`}
     >
       {children}
@@ -157,8 +157,8 @@ export function SectionHeader({ title, icon, action }: { title: string; icon?: R
   return (
     <div className="mb-4 flex items-end justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        {icon && <span className="shrink-0 text-brand-orange">{icon}</span>}
-        <h2 className="min-w-0 text-xl leading-tight font-semibold text-brand-navy">{title}</h2>
+        {icon && <span className="shrink-0 text-brand">{icon}</span>}
+        <h2 className="min-w-0 text-xl leading-tight font-semibold text-ink">{title}</h2>
       </div>
       {action}
     </div>
@@ -166,12 +166,12 @@ export function SectionHeader({ title, icon, action }: { title: string; icon?: R
 }
 
 export const fieldClass =
-  "mt-1 w-full rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-900 outline-hidden focus:ring-2 focus:ring-brand-orange/40";
+  "mt-1 w-full rounded-control bg-well-strong px-3 py-2 text-sm text-ink outline-hidden focus:ring-2 focus:ring-brand/40";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[10px] font-bold tracking-wide text-slate-600 uppercase">{label}</span>
+      <span className="block text-label font-semibold text-muted uppercase">{label}</span>
       {children}
     </label>
   );
@@ -189,8 +189,8 @@ const initialsOf = (name: string) =>
 export function TeamMark({ name, accent = false }: { name: string; accent?: boolean }) {
   return (
     <span
-      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-[9px] font-bold ${
-        accent ? "border-brand-orange/30 bg-brand-orange/10 text-brand-orange" : "border-slate-200 bg-slate-50 text-slate-600"
+      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-chip border text-xs font-bold ${
+        accent ? "border-brand-line bg-brand-soft text-brand" : "border-line bg-well text-muted"
       }`}
     >
       {initialsOf(name)}
@@ -198,11 +198,11 @@ export function TeamMark({ name, accent = false }: { name: string; accent?: bool
   );
 }
 
-export function Avatar({ name, accent = false, className = "h-7 w-7 text-[10px]" }: { name: string; accent?: boolean; className?: string }) {
+export function Avatar({ name, accent = false, className = "h-7 w-7 text-xs" }: { name: string; accent?: boolean; className?: string }) {
   return (
     <span
       className={`flex shrink-0 items-center justify-center rounded-full font-bold ${
-        accent ? "bg-brand-orange text-white" : "bg-slate-100 text-slate-600"
+        accent ? "bg-brand text-white" : "bg-well-strong text-muted"
       } ${className}`}
     >
       {initialsOf(name)}

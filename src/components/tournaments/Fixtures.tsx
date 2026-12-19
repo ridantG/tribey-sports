@@ -50,7 +50,7 @@ export default function Fixtures() {
           unit="matches"
           note={`${Math.round((played.length / Math.max(1, slots.length)) * 100)}% done • ${slots.length - played.length} to play`}
           progress={played.length / Math.max(1, slots.length)}
-          bar="bg-emerald-500"
+          bar="bg-success-solid"
         />
         <StatTile
           label="Squads Remaining"
@@ -59,7 +59,7 @@ export default function Fixtures() {
           unit={`/ ${approved.length}`}
           note={t.format === "league" ? `${out.size} disqualified` : `${approved.length - alive} eliminated`}
           progress={alive / Math.max(1, approved.length)}
-          bar="bg-slate-900"
+          bar="bg-ink"
         />
         <StatTile
           label={`Total ${t.stats[0].label.toLowerCase()}`}
@@ -67,7 +67,7 @@ export default function Fixtures() {
           value={goals}
           note={`${(goals / Math.max(1, played.length - walkovers)).toFixed(2)} per match${walkovers ? ` • ${walkovers} walkover${walkovers > 1 ? "s" : ""}` : ""}`}
           progress={1}
-          bar="bg-blue-500"
+          bar="bg-info-solid"
         />
       </div>
 
@@ -90,13 +90,13 @@ export default function Fixtures() {
           title="Championship Knockout Tree"
           sub={groups.length ? `Top 2 of ${groups.length} groups • single elimination` : "Single elimination • approved teams in draw order"}
           action={
-            <span className="flex items-center gap-3 text-[10px] text-slate-500">
+            <span className="flex items-center gap-3 text-xs text-subtle">
               <span className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" /> Advancing
+                <span className="h-2 w-2 rounded-full bg-success-solid" /> Advancing
               </span>
               {myTeam && (
                 <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-brand-orange" /> {myTeam.name}
+                  <span className="h-2 w-2 rounded-full bg-brand" /> {myTeam.name}
                 </span>
               )}
             </span>
@@ -120,7 +120,7 @@ export default function Fixtures() {
               sub={`${list.filter((s) => s.m.score).length} of ${list.length} played`}
               action={
                 lockedGroups && (
-                  <span className="flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                  <span className="flex items-center gap-1 rounded-chip bg-well-strong px-1.5 py-0.5 text-xs font-semibold text-muted">
                     <Lock size={11} /> Results final — knockouts underway
                   </span>
                 )
@@ -175,7 +175,7 @@ function Disqualify({ teams, out, onDisqualify }: { teams: Team[]; out: Team[]; 
       {out.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {out.map((x) => (
-            <span key={x.id} className="rounded-md bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700">
+            <span key={x.id} className="rounded-chip bg-danger-soft px-2 py-1 text-xs font-semibold text-danger">
               {x.name} • DQ
             </span>
           ))}

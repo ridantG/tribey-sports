@@ -179,16 +179,16 @@ export default function HostWizard() {
       footer={<SideCard title="Draft" sub={d.name || "Untitled tournament"} status={d.published ? "Live" : undefined} />}
       top={
         <>
-          <span className="text-[11px] text-slate-500">
-            Host Tournament Wizard <span className="text-slate-300">›</span>{" "}
-            <span className="font-semibold text-brand-orange">
+          <span className="text-xs text-subtle">
+            Host Tournament Wizard <span className="text-faint">›</span>{" "}
+            <span className="font-semibold text-brand">
               Stage {step + 1} of {steps.length}
             </span>
           </span>
-          <span className="ml-auto flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> {loaded ? "Draft auto-saved" : "Loading draft…"}
+          <span className="ml-auto flex items-center gap-1.5 rounded-full bg-success-soft px-2 py-1 text-xs font-semibold text-success">
+            <span className="h-1.5 w-1.5 rounded-full bg-success-solid" /> {loaded ? "Draft auto-saved" : "Loading draft…"}
           </span>
-          <Link href="/tournaments" className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:border-slate-300">
+          <Link href="/tournaments" className="rounded-control border border-line px-2.5 py-1.5 text-xs font-semibold text-muted hover:border-line-strong">
             Exit to dashboard
           </Link>
         </>
@@ -196,8 +196,8 @@ export default function HostWizard() {
     >
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">{["Basics & Sport Discipline", "Format Architecture & Pitch Scheduling", "Eligibility & Fair Play Rules", "Review & Publish"][step]}</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-xl font-semibold text-ink">{["Basics & Sport Discipline", "Format Architecture & Pitch Scheduling", "Eligibility & Fair Play Rules", "Review & Publish"][step]}</h1>
+          <p className="text-sm text-subtle">
             {
               [
                 "Sport, organiser, schedule windows, slots and awards.",
@@ -217,13 +217,13 @@ export default function HostWizard() {
                   type="button"
                   onClick={() => setStep(i)}
                   aria-current={i === step ? "step" : undefined}
-                  className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${
-                    i === step ? "border-brand-orange bg-brand-orange/5 text-brand-orange" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  className={`flex items-center gap-1.5 rounded-control border px-2.5 py-1.5 text-xs font-semibold ${
+                    i === step ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface text-muted hover:border-line-strong"
                   }`}
                 >
                   <span
-                    className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] ${
-                      done ? "bg-emerald-500 text-white" : i === step ? "bg-brand-orange text-white" : "bg-slate-100 text-slate-500"
+                    className={`flex h-4 w-4 items-center justify-center rounded-full text-xs ${
+                      done ? "bg-success-solid text-white" : i === step ? "bg-brand text-white" : "bg-well-strong text-subtle"
                     }`}
                   >
                     {done ? <Check size={10} /> : i + 1}
@@ -254,16 +254,16 @@ export default function HostWizard() {
                           set("sport", x.name);
                           pickVariant(x.variants[0]);
                         }}
-                        className={`rounded-lg border p-3 text-left transition ${on ? "border-brand-orange bg-brand-orange/5 ring-1 ring-brand-orange/30" : "border-slate-200 hover:border-slate-300"}`}
+                        className={`rounded-control border p-3 text-left transition ${on ? "border-brand bg-brand-soft ring-1 ring-brand-line" : "border-line hover:border-line-strong"}`}
                       >
-                        <x.icon size={16} className={on ? "text-brand-orange" : "text-slate-400"} />
-                        <span className="mt-2 block text-xs font-semibold text-slate-900">{x.name}</span>
-                        <span className="block text-[10px] text-slate-500">{x.variants.map((v) => v.name).join(" • ")}</span>
+                        <x.icon size={16} className={on ? "text-brand" : "text-subtle"} />
+                        <span className="mt-2 block text-sm font-semibold text-ink">{x.name}</span>
+                        <span className="block text-xs text-subtle">{x.variants.map((v) => v.name).join(" • ")}</span>
                       </button>
                     );
                   })}
                 </div>
-                <div className="mt-4 text-[10px] font-bold tracking-wide text-slate-600 uppercase">{d.sport} format</div>
+                <div className="mt-4 text-label font-semibold text-muted uppercase">{d.sport} format</div>
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {sport.variants.map((v) => {
                     const on = d.variant === v.name;
@@ -273,10 +273,10 @@ export default function HostWizard() {
                         type="button"
                         aria-pressed={on}
                         onClick={() => pickVariant(v)}
-                        className={`rounded-lg border px-3 py-2 text-left ${on ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 text-slate-700 hover:border-slate-300"}`}
+                        className={`rounded-control border px-3 py-2 text-left ${on ? "border-ink bg-ink text-white" : "border-line text-body hover:border-line-strong"}`}
                       >
-                        <span className="block text-xs font-semibold">{v.name}</span>
-                        <span className={`block text-[10px] ${on ? "text-slate-300" : "text-slate-500"}`}>
+                        <span className="block text-sm font-semibold">{v.name}</span>
+                        <span className={`block text-xs ${on ? "text-faint" : "text-subtle"}`}>
                           {v.note} • {v.squad[0] === v.squad[1] ? v.squad[0] : `${v.squad[0]}–${v.squad[1]}`} per team
                         </span>
                       </button>
@@ -287,18 +287,18 @@ export default function HostWizard() {
 
               <Section n={2} title="Tournament Identity & Host">
                 <div className="mb-3 flex items-center gap-3">
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-card border border-dashed border-line-strong bg-well">
                     {d.logo ? (
                       // eslint-disable-next-line @next/next/no-img-element -- local data URL preview
                       <img src={d.logo} alt="Tournament logo" className="h-full w-full object-contain" />
                     ) : (
-                      <ImagePlus size={18} className="text-slate-400" />
+                      <ImagePlus size={18} className="text-subtle" />
                     )}
                   </span>
                   <div>
-                    <div className="text-[10px] font-bold tracking-wide text-slate-600 uppercase">Tournament logo</div>
+                    <div className="text-label font-semibold text-muted uppercase">Tournament logo</div>
                     <div className="mt-1 flex items-center gap-2">
-                      <label className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-slate-300">
+                      <label className="cursor-pointer rounded-chip border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-body hover:border-line-strong">
                         {d.logo ? "Change" : "Upload logo"}
                         <input
                           type="file"
@@ -319,12 +319,12 @@ export default function HostWizard() {
                         />
                       </label>
                       {d.logo && (
-                        <button type="button" onClick={() => set("logo", "")} className="text-[11px] font-semibold text-slate-500 hover:text-red-600">
+                        <button type="button" onClick={() => set("logo", "")} className="text-xs font-semibold text-subtle hover:text-danger">
                           Remove
                         </button>
                       )}
                     </div>
-                    <p className={`mt-1 text-[10px] ${logoError ? "text-red-600" : "text-slate-500"}`}>{logoError || "PNG, JPG or WebP • shown on fixtures and the registration page"}</p>
+                    <p className={`mt-1 text-xs ${logoError ? "text-danger" : "text-subtle"}`}>{logoError || "PNG, JPG or WebP • shown on fixtures and the registration page"}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -378,7 +378,7 @@ export default function HostWizard() {
                     <input value={d.awards} onChange={(e) => set("awards", e.target.value)} maxLength={80} className={fieldClass} />
                   </Field>
                 </div>
-                <p className="mt-2 text-[11px] text-slate-500">Free to enter for students. Awards are presented at the closing ceremony.</p>
+                <p className="mt-2 text-xs text-subtle">Free to enter for students. Awards are presented at the closing ceremony.</p>
               </Section>
             </>
           )}
@@ -396,11 +396,11 @@ export default function HostWizard() {
                         type="button"
                         aria-pressed={on}
                         onClick={() => set("format", f.id)}
-                        className={`rounded-lg border p-3 text-left ${on ? "border-brand-orange bg-brand-orange/5 ring-1 ring-brand-orange/30" : "border-slate-200 hover:border-slate-300"}`}
+                        className={`rounded-control border p-3 text-left ${on ? "border-brand bg-brand-soft ring-1 ring-brand-line" : "border-line hover:border-line-strong"}`}
                       >
-                        <span className="block text-xs font-semibold text-slate-900">{f.name}</span>
-                        <span className="mt-1 block text-[10px] text-slate-500">{f.note}</span>
-                        <span className={`mt-2 block text-[10px] font-semibold ${err ? "text-red-600" : "text-slate-700"}`}>
+                        <span className="block text-sm font-semibold text-ink">{f.name}</span>
+                        <span className="mt-1 block text-xs text-subtle">{f.note}</span>
+                        <span className={`mt-2 block text-xs font-semibold ${err ? "text-danger" : "text-body"}`}>
                           {err ?? `${matchCount(f.id, d.squads)} matches`}
                         </span>
                       </button>
@@ -468,13 +468,13 @@ export default function HostWizard() {
                 </div>
                 {d.format !== "knockout" && (
                   <div className="mt-3">
-                    <div className="text-[10px] font-bold tracking-wide text-slate-600 uppercase">Deadlock resolution (in order)</div>
+                    <div className="text-label font-semibold text-muted uppercase">Deadlock resolution (in order)</div>
                     <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                       {[["PTS", "Points"], ["GD", "Goal difference"], ["GS", "Goals scored"]].map(([k, l], i) => (
-                        <div key={k} className="rounded-lg border border-slate-100 py-2">
-                          <div className="text-[9px] font-semibold text-brand-orange">Priority {i + 1}</div>
-                          <div className="text-sm font-bold text-slate-900">{k}</div>
-                          <div className="text-[10px] text-slate-500">{l}</div>
+                        <div key={k} className="rounded-control border border-line-soft py-2">
+                          <div className="text-xs font-semibold text-brand">Priority {i + 1}</div>
+                          <div className="text-sm font-bold text-ink">{k}</div>
+                          <div className="text-xs text-subtle">{l}</div>
                         </div>
                       ))}
                     </div>
@@ -508,14 +508,14 @@ export default function HostWizard() {
                 {d.customRules.length > 0 ? (
                   <ol className="mt-3 space-y-1.5">
                     {d.customRules.map((r, i) => (
-                      <li key={r} className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-800">
-                        <span className="font-semibold text-slate-400">{i + 1}.</span>
+                      <li key={r} className="flex items-start gap-2 rounded-control bg-well px-3 py-2 text-sm text-ink">
+                        <span className="font-semibold text-subtle">{i + 1}.</span>
                         <span className="flex-1">{r}</span>
                         <button
                           type="button"
                           aria-label={`Remove rule ${i + 1}`}
                           onClick={() => set("customRules", d.customRules.filter((x) => x !== r))}
-                          className="text-slate-400 hover:text-red-600"
+                          className="text-subtle hover:text-danger"
                         >
                           <X size={13} />
                         </button>
@@ -523,9 +523,9 @@ export default function HostWizard() {
                     ))}
                   </ol>
                 ) : (
-                  <p className="mt-2 text-[11px] text-slate-500">No extra rules yet. The standard college rulebook always applies.</p>
+                  <p className="mt-2 text-xs text-subtle">No extra rules yet. The standard college rulebook always applies.</p>
                 )}
-                {d.customRules.length >= MAX_RULES && <p className="mt-2 text-[11px] text-amber-700">That&apos;s the maximum of {MAX_RULES} rules.</p>}
+                {d.customRules.length >= MAX_RULES && <p className="mt-2 text-xs text-warning">That&apos;s the maximum of {MAX_RULES} rules.</p>}
               </Section>
             </>
           )}
@@ -534,14 +534,14 @@ export default function HostWizard() {
             <Card className="p-5">
               {d.published ? (
                 <div className="py-6 text-center">
-                  <CircleCheck size={36} className="mx-auto text-emerald-600" />
-                  <h2 className="mt-2 text-lg font-semibold text-slate-900">{d.name} is published (demo)</h2>
-                  <p className="text-xs text-slate-500">Saved on this device.</p>
+                  <CircleCheck size={36} className="mx-auto text-success" />
+                  <h2 className="mt-2 text-lg font-semibold text-ink">{d.name} is published (demo)</h2>
+                  <p className="text-sm text-subtle">Saved on this device.</p>
                   <div className="mt-4 flex justify-center gap-2">
                     <Button variant="outline" size="sm" onClick={() => setD(initial)}>
                       Start a new draft
                     </Button>
-                    <Link href="/tournaments" className="inline-flex items-center rounded-full bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white">
+                    <Link href="/tournaments" className="inline-flex items-center rounded-full bg-ink px-3.5 py-1.5 text-sm font-semibold text-white">
                       Back to tournaments
                     </Link>
                   </div>
@@ -551,11 +551,11 @@ export default function HostWizard() {
                   <div className="flex items-center gap-3">
                     {d.logo && (
                       // eslint-disable-next-line @next/next/no-img-element -- local data URL preview
-                      <img src={d.logo} alt="" className="h-12 w-12 rounded-lg border border-slate-200 object-contain" />
+                      <img src={d.logo} alt="" className="h-12 w-12 rounded-control border border-line object-contain" />
                     )}
                     <CardHeader title="Review" sub="Everything squads will see on the registration page" />
                   </div>
-                  <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-xs sm:grid-cols-2">
+                  <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                     {[
                       ["Tournament", `${d.name || "—"}${d.tagline ? ` • ${d.tagline}` : ""}`],
                       ["Organiser", d.organiser || "—"],
@@ -569,16 +569,16 @@ export default function HostWizard() {
                       ["Verification", [d.idCheck && "College ID check", d.medical && "Fitness consent"].filter(Boolean).join(" • ") || "None"],
                       ["Discipline", `${d.yellowBan} yellows = ban • walkover after ${d.walkover} min`],
                     ].map(([k, v]) => (
-                      <div key={k} className="border-b border-slate-100 pb-2">
-                        <dt className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">{k}</dt>
-                        <dd className="mt-0.5 font-medium text-slate-800">{v}</dd>
+                      <div key={k} className="border-b border-line-soft pb-2">
+                        <dt className="text-label font-semibold text-subtle uppercase">{k}</dt>
+                        <dd className="mt-0.5 font-medium text-ink">{v}</dd>
                       </div>
                     ))}
                   </dl>
                   {d.customRules.length > 0 && (
                     <div className="mt-4">
-                      <div className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">Additional rules</div>
-                      <ol className="mt-1 list-decimal space-y-1 pl-4 text-xs text-slate-800">
+                      <div className="text-label font-semibold text-subtle uppercase">Additional rules</div>
+                      <ol className="mt-1 list-decimal space-y-1 pl-4 text-sm text-ink">
                         {d.customRules.map((r) => (
                           <li key={r}>{r}</li>
                         ))}
@@ -591,7 +591,7 @@ export default function HostWizard() {
           )}
 
           {step < 3 && errors[step].length > 0 && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <div className="rounded-control border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning">
               {errors[step].map((e) => (
                 <p key={e} className="flex items-center gap-2">
                   <TriangleAlert size={13} /> {e}
@@ -603,45 +603,45 @@ export default function HostWizard() {
 
         <div className="space-y-4">
           <Card className="p-4">
-            <CardHeader title="Configuration Audit" action={<span className="text-[10px] font-semibold text-slate-500">{ready}/3 ready</span>} />
+            <CardHeader title="Configuration Audit" action={<span className="text-xs font-semibold text-subtle">{ready}/3 ready</span>} />
             <ul className="mt-3 space-y-2">
               {[
                 ["Basics & Sport", `${d.squads} teams • ${sportLabel} • ${d.organiser || "No organiser"}`],
                 ["Format & Venue", `${d.venue || "No venue"} • ${matches || "?"} matches`],
                 ["Rules & Eligibility", `${d.squadMin}–${d.squadMax} players • ${d.customRules.length} extra rule${d.customRules.length === 1 ? "" : "s"}`],
               ].map(([title, sub], i) => (
-                <li key={title} className="flex items-start gap-2.5 rounded-lg bg-slate-50/70 px-3 py-2">
-                  <span className={`mt-0.5 flex h-4 w-4 items-center justify-center rounded-full ${errors[i].length ? "bg-amber-100 text-amber-700" : "bg-emerald-500 text-white"}`}>
-                    {errors[i].length ? <span className="text-[9px] font-bold">!</span> : <Check size={10} />}
+                <li key={title} className="flex items-start gap-2.5 rounded-control bg-well px-3 py-2">
+                  <span className={`mt-0.5 flex h-4 w-4 items-center justify-center rounded-full ${errors[i].length ? "bg-warning-muted text-warning" : "bg-success-solid text-white"}`}>
+                    {errors[i].length ? <span className="text-xs font-bold">!</span> : <Check size={10} />}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[11px] font-semibold text-slate-800">{title}</span>
-                    <span className="block truncate text-[10px] text-slate-500">{sub}</span>
+                    <span className="block text-xs font-semibold text-ink">{title}</span>
+                    <span className="block truncate text-xs text-subtle">{sub}</span>
                   </span>
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex justify-between text-[10px] font-semibold text-slate-500 uppercase">
+            <div className="mt-3 flex justify-between text-label font-semibold text-subtle uppercase">
               Publish readiness <span>{Math.round((ready / 3) * 100)}%</span>
             </div>
-            <div className="mt-1 h-1 rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${(ready / 3) * 100}%` }} />
+            <div className="mt-1 h-1 rounded-full bg-well-strong">
+              <div className="h-full rounded-full bg-success-solid" style={{ width: `${(ready / 3) * 100}%` }} />
             </div>
           </Card>
 
           <Card className="p-4">
             <CardHeader title="Capacity Meter" sub="Pitch time needed vs your play windows" />
             <div className="mt-3 flex items-baseline justify-between">
-              <span className="text-[11px] text-slate-500">Matches</span>
-              <span className="text-lg font-bold text-slate-900">{matches || "—"}</span>
+              <span className="text-xs text-subtle">Matches</span>
+              <span className="text-lg font-bold text-ink">{matches || "—"}</span>
             </div>
-            <div className="mt-2 h-1.5 rounded-full bg-slate-100">
+            <div className="mt-2 h-1.5 rounded-full bg-well-strong">
               <div
-                className={`h-full rounded-full ${!cap.available ? "bg-slate-200" : cap.fits ? "bg-emerald-500" : "bg-red-500"}`}
+                className={`h-full rounded-full ${!cap.available ? "bg-line" : cap.fits ? "bg-success-solid" : "bg-danger-solid"}`}
                 style={{ width: `${cap.available ? Math.min(100, (cap.needed / cap.available) * 100) : 100}%` }}
               />
             </div>
-            <p className={`mt-2 text-[11px] ${cap.fits || !cap.available ? "text-slate-500" : "text-red-600"}`}>
+            <p className={`mt-2 text-xs ${cap.fits || !cap.available ? "text-subtle" : "text-danger"}`}>
               {!cap.available
                 ? "Set dates and a daily window to check capacity."
                 : `${Math.round(cap.needed / 60)}h of ${Math.round(cap.available / 60)}h used across ${cap.days} day${cap.days > 1 ? "s" : ""} on ${d.pitches} pitch${d.pitches > 1 ? "es" : ""}.${
@@ -651,7 +651,7 @@ export default function HostWizard() {
           </Card>
 
           <Card className="p-4">
-            <div className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">Step progression</div>
+            <div className="text-label font-semibold text-subtle uppercase">Step progression</div>
             {step < 3 ? (
               <Button variant="accent" size="sm" className="mt-2 w-full py-2!" onClick={() => setStep(step + 1)}>
                 Continue to {steps[step + 1]} <ArrowRight size={13} />
@@ -664,11 +664,11 @@ export default function HostWizard() {
               )
             )}
             {step > 0 && (
-              <button type="button" onClick={() => setStep(step - 1)} className="mt-2 flex w-full items-center justify-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-900">
+              <button type="button" onClick={() => setStep(step - 1)} className="mt-2 flex w-full items-center justify-center gap-1 text-xs font-semibold text-subtle hover:text-ink">
                 <ArrowLeft size={12} /> Back to {steps[step - 1]}
               </button>
             )}
-            {step === 3 && !canPublish && <p className="mt-2 text-center text-[10px] text-amber-700">Fix the flagged steps before publishing.</p>}
+            {step === 3 && !canPublish && <p className="mt-2 text-center text-xs text-warning">Fix the flagged steps before publishing.</p>}
           </Card>
         </div>
       </div>
@@ -679,7 +679,7 @@ export default function HostWizard() {
 function Section({ n, title, sub, children }: { n: number; title: string; sub?: string; children: ReactNode }) {
   return (
     <Card className="p-4">
-      <CardHeader icon={<span className="text-[11px] font-bold">{n}</span>} title={title} sub={sub} />
+      <CardHeader icon={<span className="text-xs font-bold">{n}</span>} title={title} sub={sub} />
       <div className="mt-3">{children}</div>
     </Card>
   );
@@ -687,7 +687,7 @@ function Section({ n, title, sub, children }: { n: number; title: string; sub?: 
 
 function Stepper({ value, onChange, min, max, step = 1 }: { value: number; onChange: (v: number) => void; min: number; max: number; step?: number }) {
   const clamp = (v: number) => Math.min(max, Math.max(min, v || min));
-  const b = "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 disabled:opacity-40";
+  const b = "flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-well-strong text-muted hover:bg-line disabled:opacity-40";
   return (
     <div className="mt-1 flex items-center gap-1.5">
       <button type="button" aria-label="Decrease" className={b} disabled={value <= min} onClick={() => onChange(clamp(value - step))}>
@@ -701,7 +701,7 @@ function Stepper({ value, onChange, min, max, step = 1 }: { value: number; onCha
         value={value}
         onChange={(e) => onChange(+e.target.value)}
         onBlur={() => onChange(clamp(value))}
-        className="h-9 w-full min-w-0 rounded-lg bg-slate-100 text-center text-sm font-semibold text-slate-900 tabular-nums outline-hidden focus:ring-2 focus:ring-brand-orange/40"
+        className="h-9 w-full min-w-0 rounded-control bg-well-strong text-center text-sm font-semibold text-ink tabular-nums outline-hidden focus:ring-2 focus:ring-brand/40"
       />
       <button type="button" aria-label="Increase" className={b} disabled={value >= max} onClick={() => onChange(clamp(value + step))}>
         <Plus size={13} />
@@ -712,12 +712,12 @@ function Stepper({ value, onChange, min, max, step = 1 }: { value: number; onCha
 
 function Toggle({ checked, onChange, title, sub }: { checked: boolean; onChange: (v: boolean) => void; title: string; sub: string }) {
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-3 rounded-lg border border-slate-100 p-3">
+    <label className="flex cursor-pointer items-start justify-between gap-3 rounded-control border border-line-soft p-3">
       <span>
-        <span className="block text-xs font-semibold text-slate-900">{title}</span>
-        <span className="block text-[11px] text-slate-500">{sub}</span>
+        <span className="block text-sm font-semibold text-ink">{title}</span>
+        <span className="block text-xs text-subtle">{sub}</span>
       </span>
-      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand-orange" />
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand" />
     </label>
   );
 }

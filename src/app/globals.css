@@ -1,17 +1,124 @@
 @import "tailwindcss";
 
-@theme inline {
-  /* #d1440f: brighter than the old #c2410c but still 4.6:1 on white for small text */
-  --color-brand-orange: #d1440f;
-  --color-brand-navy: #18181b;
-  --color-brand-surface: #f7f8fa;
-  --font-sans: var(--font-inter);
+/*
+ * Design tokens — the single source of truth for colour, type, radius, shadow and motion.
+ * Every token becomes a Tailwind utility: --color-ink → text-ink / bg-ink / border-ink,
+ * --text-display → text-display, --radius-card → rounded-card, --shadow-card → shadow-card.
+ * Contrast notes are WCAG ratios against white unless stated.
+ */
+@theme {
+  /* Brand */
+  --color-brand: #d1440f; /* 4.6:1 — text on white, fills behind white text */
+  --color-brand-strong: #b83c0c; /* hover fill; text on brand-soft (5.1:1) */
+  --color-brand-soft: #fdf1ec; /* tinted surfaces: active nav, "you" rows */
+  --color-brand-line: #f3c4b1; /* borders on/around brand-soft */
+
+  /* Neutrals: text */
+  --color-ink: #0f172b; /* headings, primary text, primary buttons */
+  --color-body: #314158; /* long-form text */
+  --color-muted: #45556c; /* secondary text (6.9:1 even on well-strong) */
+  --color-subtle: #5a6b85; /* meta text, captions (≥4.9:1 on every surface) */
+  --color-faint: #90a1b9; /* decorative icons and separators only — never text */
+
+  /* Neutrals: surfaces and lines */
+  --color-canvas: #f7f8fa; /* page background */
+  --color-surface: #ffffff; /* cards */
+  --color-well: #f8fafc; /* inset panels inside cards */
+  --color-well-strong: #f1f5f9; /* tracks: segmented controls, progress bars */
+  --color-line-soft: #f1f5f9; /* row dividers */
+  --color-line: #e2e8f0; /* card borders */
+  --color-line-strong: #cad5e2; /* hover borders, outline buttons */
+  --color-field-line: #8291a8; /* form-field borders (3.2:1 non-text contrast) */
+
+  /* Semantic: text / soft background / border / solid fill */
+  --color-success: #047857;
+  --color-success-soft: #ecfdf5;
+  --color-success-line: #a7f3d0;
+  --color-success-solid: #10b981;
+  --color-warning: #92400e;
+  --color-warning-soft: #fffbeb;
+  --color-warning-muted: #fef3c7;
+  --color-warning-line: #fde68a;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-danger-line: #fecaca;
+  --color-danger-solid: #ef4444;
+  --color-info: #075985;
+  --color-info-soft: #f0f9ff;
+  --color-info-line: #bae6fd;
+  --color-info-solid: #0ea5e9;
+  /* Champions and leaders */
+  --color-gold: #a16207;
+  --color-gold-soft: #fffbeb;
+  --color-gold-line: #fde68a;
+
+  /*
+   * Type scale (Tailwind defaults kept): xs 12 · sm 14 · base 16 · lg 18 · xl 20 · 2xl 24 · 3xl 30.
+   * 12px is the floor — no arbitrary smaller sizes. Display sizes use the condensed face.
+   */
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: 0.005em;
+  --text-label: 0.75rem; /* uppercase eyebrow labels */
+  --text-label--line-height: 1rem;
+  --text-label--letter-spacing: 0.06em;
+
+  /* Spacing: Tailwind's 4px base (p-1 = 4px, p-4 = 16px). Cards use p-4 / sm:p-5; stacks gap-4. */
+
+  /* Radii — four steps */
+  --radius-chip: 0.375rem; /* tags, score boxes, team crests */
+  --radius-control: 0.5rem; /* inputs, segmented tabs, inner panels */
+  --radius-card: 0.75rem; /* cards, dialogs */
+  /* rounded-full: buttons, badges, avatars */
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px 0 rgb(15 23 43 / 0.04);
+  --shadow-raised: 0 2px 8px -2px rgb(15 23 43 / 0.1), 0 1px 2px 0 rgb(15 23 43 / 0.04);
+  --shadow-overlay: 0 24px 48px -12px rgb(15 23 43 / 0.25);
+
+  /* Motion */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Tailwind v4 dropped the pointer cursor on buttons; the original (v3) had it. */
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-barlow);
+}
+
 @layer base {
-  button:not(:disabled) {
+  /* Tailwind v4 dropped the pointer cursor on buttons; the original (v3) had it. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+
+  /* One visible keyboard focus style everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 0;
+    border-color: var(--color-brand);
+  }
+
+  ::placeholder {
+    color: var(--color-subtle);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 

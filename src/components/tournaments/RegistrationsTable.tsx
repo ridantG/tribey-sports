@@ -25,8 +25,8 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
   return (
     <Card className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 font-semibold text-slate-900">
-          <ClipboardList size={16} className="text-brand-orange" /> Team Registrations
+        <h3 className="flex items-center gap-2 font-semibold text-ink">
+          <ClipboardList size={16} className="text-brand" /> Team Registrations
         </h3>
         {locked && <Badge tone="neutral">Registrations closed — draw locked</Badge>}
       </div>
@@ -40,8 +40,8 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
       </div>
 
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[560px] text-left text-xs">
-          <thead className="text-[10px] tracking-wide text-slate-500 uppercase">
+        <table className="w-full min-w-[560px] text-left text-sm">
+          <thead className="text-label text-subtle uppercase">
             <tr>
               <th className="py-2 font-semibold">Team</th>
               <th className="py-2 font-semibold">Captain</th>
@@ -50,7 +50,7 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
               {!locked && <th className="py-2 text-right font-semibold">Actions</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line-soft">
             {shown.map((t) => {
               const captain = t.players.find((p) => p.id === t.captainId);
               const expanded = open === t.id;
@@ -58,19 +58,19 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
                 <Fragment key={t.id}>
                   <tr>
                     <td className="py-2.5 pr-3">
-                      <div className="font-semibold text-slate-900">{t.name}</div>
-                      <div className="text-[11px] text-slate-500">{t.department}</div>
+                      <div className="font-semibold text-ink">{t.name}</div>
+                      <div className="text-xs text-subtle">{t.department}</div>
                     </td>
                     <td className="py-2.5 pr-3">
-                      <div className="text-slate-800">{captain?.name}</div>
-                      <div className="text-[11px] text-slate-500">{t.phone}</div>
+                      <div className="text-ink">{captain?.name}</div>
+                      <div className="text-xs text-subtle">{t.phone}</div>
                     </td>
                     <td className="py-2.5 pr-3">
                       <button
                         type="button"
                         aria-expanded={expanded}
                         onClick={() => setOpen(expanded ? null : t.id)}
-                        className="flex items-center gap-0.5 font-medium text-slate-700 hover:text-brand-orange"
+                        className="flex items-center gap-0.5 font-medium text-body hover:text-brand"
                       >
                         {t.players.length} players <ChevronRight size={12} className={expanded ? "rotate-90" : ""} />
                       </button>
@@ -89,7 +89,7 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
                               disabled={full}
                               title={full ? "All slots are filled" : "Approve"}
                               onClick={() => onStatus(t.id, "approved")}
-                              className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-40"
+                              className="flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 font-semibold text-success hover:bg-success-line disabled:opacity-40"
                             >
                               <Check size={12} /> Approve
                             </button>
@@ -98,7 +98,7 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
                             <button
                               type="button"
                               onClick={() => onStatus(t.id, "rejected")}
-                              className="flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600 hover:bg-slate-200"
+                              className="flex items-center gap-1 rounded-full bg-well-strong px-2.5 py-1 font-semibold text-muted hover:bg-line"
                             >
                               <X size={12} /> Reject
                             </button>
@@ -110,19 +110,19 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
                   {expanded && (
                     <tr>
                       <td colSpan={cols} className="pb-3">
-                        <div className="grid grid-cols-1 gap-x-4 gap-y-1 rounded-lg bg-slate-50 px-3 py-2 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-x-4 gap-y-1 rounded-control bg-well px-3 py-2 sm:grid-cols-2">
                           {t.players.map((p) => (
                             <div key={p.id} className="flex items-center justify-between gap-2 py-0.5">
-                              <span className="truncate text-slate-800">
+                              <span className="truncate text-ink">
                                 {p.name}
-                                {p.id === t.captainId && <span className="text-brand-orange"> (C)</span>}
+                                {p.id === t.captainId && <span className="text-brand"> (C)</span>}
                               </span>
-                              <span className="shrink-0 text-[11px] text-slate-500">
+                              <span className="shrink-0 text-xs text-subtle">
                                 {p.rollNo} • Y{p.year} • {p.position}
                               </span>
                             </div>
                           ))}
-                          <div className="text-[11px] text-slate-500 sm:col-span-2">Contact: {t.email}</div>
+                          <div className="text-xs text-subtle sm:col-span-2">Contact: {t.email}</div>
                         </div>
                       </td>
                     </tr>
@@ -132,7 +132,7 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
             })}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={cols} className="py-6 text-center text-slate-500">
+                <td colSpan={cols} className="py-6 text-center text-subtle">
                   No {filter.toLowerCase()} teams.
                 </td>
               </tr>

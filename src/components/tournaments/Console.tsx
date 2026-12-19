@@ -18,17 +18,17 @@ export function ConsoleFrame({ nav, footer, top, children }: { nav: NavItem[]; f
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
-      <aside className="no-print flex shrink-0 flex-col border-b border-slate-200/70 bg-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:border-r lg:border-b-0">
+      <aside className="no-print flex shrink-0 flex-col border-b border-line bg-surface lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:border-r lg:border-b-0">
         <Link href="/tournaments" className="flex items-center gap-2.5 px-4 py-4">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-orange text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand text-white">
             <Zap size={16} fill="currentColor" />
           </span>
           <span>
-            <span className="block text-sm leading-tight font-semibold text-slate-900">Tribey</span>
-            <span className="block text-[10px] text-slate-500">College Sports Console</span>
+            <span className="block text-sm leading-tight font-semibold text-ink">Tribey</span>
+            <span className="block text-xs text-subtle">College Sports Console</span>
           </span>
         </Link>
-        <div className="hidden px-5 pt-2 pb-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase lg:block">Tournaments</div>
+        <div className="hidden px-5 pt-2 pb-1.5 text-label font-semibold text-subtle uppercase lg:block">Tournaments</div>
         <nav className="flex gap-0.5 overflow-x-auto px-2 pb-2 lg:flex-col lg:overflow-visible">
           {nav.map((item) => {
             const active = item.href === current;
@@ -37,8 +37,8 @@ export function ConsoleFrame({ nav, footer, top, children }: { nav: NavItem[]; f
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap ${
-                  active ? "bg-brand-orange/10 text-brand-orange" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                className={`flex items-center gap-2.5 rounded-control px-3 py-2 text-sm font-medium whitespace-nowrap ${
+                  active ? "bg-brand-soft text-brand" : "text-muted hover:bg-well hover:text-ink"
                 }`}
               >
                 <span className="shrink-0">{item.icon}</span>
@@ -50,7 +50,7 @@ export function ConsoleFrame({ nav, footer, top, children }: { nav: NavItem[]; f
         {footer && <div className="mt-auto hidden space-y-2 p-3 lg:block">{footer}</div>}
       </aside>
       <div className="min-w-0 flex-1">
-        <header className="no-print sticky top-0 z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-200/70 bg-white/90 px-4 py-2.5 backdrop-blur lg:px-6">
+        <header className="no-print sticky top-0 z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface/90 px-4 py-2.5 backdrop-blur lg:px-6">
           {top}
         </header>
         <main className="mx-auto max-w-6xl p-4 lg:p-6">{children}</main>
@@ -63,9 +63,9 @@ export function PageHeader({ eyebrow, title, sub, actions }: { eyebrow?: ReactNo
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1 text-[11px] font-medium text-brand-orange">{eyebrow}</div>}
-        <h1 className="text-xl leading-tight font-semibold text-slate-900">{title}</h1>
-        {sub && <p className="mt-0.5 text-xs text-slate-500">{sub}</p>}
+        {eyebrow && <div className="mb-1 text-xs font-medium text-brand">{eyebrow}</div>}
+        <h1 className="text-xl leading-tight font-semibold text-ink">{title}</h1>
+        {sub && <p className="mt-0.5 text-sm text-subtle">{sub}</p>}
       </div>
       {actions && <div className="no-print flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -75,13 +75,13 @@ export function PageHeader({ eyebrow, title, sub, actions }: { eyebrow?: ReactNo
 /** Sidebar footer card: label + value + status. */
 export function SideCard({ title, sub, status, children }: { title: string; sub: string; status?: string; children?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-slate-200/70 bg-slate-50/60 p-3">
+    <div className="rounded-control border border-line bg-well p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-[11px] font-semibold text-slate-800">{title}</div>
-          <div className="truncate text-[10px] text-slate-500">{sub}</div>
+          <div className="truncate text-xs font-semibold text-ink">{title}</div>
+          <div className="truncate text-xs text-subtle">{sub}</div>
         </div>
-        {status && <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 uppercase">{status}</span>}
+        {status && <span className="rounded-chip bg-success-soft px-1.5 py-0.5 text-label font-semibold text-success uppercase">{status}</span>}
       </div>
       {children}
     </div>
@@ -99,24 +99,24 @@ export function TournamentTopBar({ options }: { options: { id: string; name: str
 
   const status =
     t.status === "open"
-      ? { label: `Registrations open • closes ${t.closes}`, cls: "bg-emerald-50 text-emerald-700" }
+      ? { label: `Registrations open • closes ${t.closes}`, cls: "bg-success-soft text-success" }
       : champion
-        ? { label: `Champion: ${champion.name}`, cls: "bg-amber-50 text-amber-800" }
+        ? { label: `Champion: ${champion.name}`, cls: "bg-gold-soft text-gold" }
         : t.status === "live" && next
-          ? { label: `● Live • ${next.stage}`, cls: "bg-emerald-50 text-emerald-700" }
-          : { label: "Completed", cls: "bg-slate-100 text-slate-600" };
+          ? { label: `● Live • ${next.stage}`, cls: "bg-success-soft text-success" }
+          : { label: "Completed", cls: "bg-well-strong text-muted" };
 
   return (
     <>
-      <label className="relative flex min-w-0 items-center gap-2.5 rounded-lg border border-slate-200 bg-white py-1.5 pr-8 pl-2.5 hover:border-slate-300">
-        <Trophy size={15} className="shrink-0 text-brand-orange" />
+      <label className="relative flex min-w-0 items-center gap-2.5 rounded-control border border-line bg-surface py-1.5 pr-8 pl-2.5 hover:border-line-strong">
+        <Trophy size={15} className="shrink-0 text-brand" />
         <span className="min-w-0">
-          <span className="block max-w-56 truncate text-xs font-semibold text-slate-900">{t.name}</span>
-          <span className="block truncate text-[10px] text-slate-500">
+          <span className="block max-w-56 truncate text-sm font-semibold text-ink">{t.name}</span>
+          <span className="block truncate text-xs text-subtle">
             {t.sport} • {t.venue}
           </span>
         </span>
-        <ChevronsUpDown size={13} className="absolute right-2.5 text-slate-400" />
+        <ChevronsUpDown size={13} className="absolute right-2.5 text-subtle" />
         <select
           aria-label="Switch tournament"
           value={t.id}
@@ -130,10 +130,10 @@ export function TournamentTopBar({ options }: { options: { id: string; name: str
           ))}
         </select>
       </label>
-      <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${status.cls}`}>{status.label}</span>
+      <span className={`rounded-full px-2 py-1 text-xs font-semibold ${status.cls}`}>{status.label}</span>
 
       <div className="ml-auto flex items-center gap-3">
-        <div className="flex rounded-lg bg-slate-100 p-0.5 text-[10px] font-bold tracking-wide uppercase">
+        <div className="flex rounded-control bg-well-strong p-0.5 text-label font-semibold uppercase">
           {[
             { href: `${base}/participant`, label: "Player view", on: playerView },
             { href: `${base}/organiser`, label: "Organiser console", on: !playerView },
@@ -142,17 +142,17 @@ export function TournamentTopBar({ options }: { options: { id: string; name: str
               key={x.href}
               href={x.href}
               aria-current={x.on ? "page" : undefined}
-              className={`rounded-md px-2.5 py-1.5 whitespace-nowrap ${x.on ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"}`}
+              className={`rounded-chip px-2.5 py-1.5 whitespace-nowrap ${x.on ? "bg-surface text-ink shadow-card" : "text-subtle hover:text-ink"}`}
             >
               {x.label}
             </Link>
           ))}
         </div>
         <span className="hidden items-center gap-2 sm:flex">
-          <Avatar name={t.organiser} className="h-8 w-8 bg-slate-900! text-[10px] text-white!" />
+          <Avatar name={t.organiser} className="h-8 w-8 bg-ink! text-xs text-white!" />
           <span className="leading-tight">
-            <span className="block max-w-36 truncate text-[11px] font-semibold text-slate-800">{t.organiser}</span>
-            <span className="block text-[10px] text-slate-500">Director</span>
+            <span className="block max-w-36 truncate text-xs font-semibold text-ink">{t.organiser}</span>
+            <span className="block text-xs text-subtle">Director</span>
           </span>
         </span>
       </div>

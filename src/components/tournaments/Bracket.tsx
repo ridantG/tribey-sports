@@ -10,7 +10,7 @@ type Props = {
   cup?: string;
 };
 
-const line = "border-slate-300";
+const line = "border-line-strong";
 
 /**
  * Read-only knockout tree. Every match cell takes an equal share of its column's
@@ -45,10 +45,10 @@ export default function Bracket({ rounds, roundTimes, highlightId, cup }: Props)
           <ColumnHead title="Champion" indent />
           <div className="relative flex flex-1 items-center pl-4">
             <span className={`absolute top-1/2 left-0 w-4 border-t ${line}`} />
-            <div className={`w-full rounded-lg border p-3 text-center ${champion ? "border-amber-200 bg-amber-50" : "border-dashed border-slate-200 bg-white"}`}>
-              <Trophy size={18} className={`mx-auto ${champion ? "text-amber-600" : "text-slate-300"}`} />
-              <div className={`mt-1 truncate text-xs font-semibold ${champion ? "text-slate-900" : "text-slate-400 italic"}`}>{champion?.name ?? "To be decided"}</div>
-              {cup && <div className="truncate text-[10px] text-slate-500">{cup}</div>}
+            <div className={`w-full rounded-control border p-3 text-center ${champion ? "border-gold-line bg-gold-soft" : "border-dashed border-line bg-surface"}`}>
+              <Trophy size={18} className={`mx-auto ${champion ? "text-gold" : "text-faint"}`} />
+              <div className={`mt-1 truncate text-sm font-semibold ${champion ? "text-ink" : "text-subtle italic"}`}>{champion?.name ?? "To be decided"}</div>
+              {cup && <div className="truncate text-xs text-subtle">{cup}</div>}
             </div>
           </div>
         </div>
@@ -60,8 +60,8 @@ export default function Bracket({ rounds, roundTimes, highlightId, cup }: Props)
 function ColumnHead({ title, sub, indent }: { title: string; sub?: string; indent?: boolean }) {
   return (
     <div className={`mb-2 h-8 ${indent ? "pl-4" : ""}`}>
-      <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">{title}</div>
-      {sub && <div className="truncate text-[10px] text-slate-400">{sub}</div>}
+      <div className="text-label font-semibold text-subtle uppercase">{title}</div>
+      {sub && <div className="truncate text-xs text-subtle">{sub}</div>}
     </div>
   );
 }
@@ -69,22 +69,22 @@ function ColumnHead({ title, sub, indent }: { title: string; sub?: string; inden
 function MatchBox({ m, highlightId }: { m: Match<Team>; highlightId?: string }) {
   const mine = !!highlightId && (m.a?.id === highlightId || m.b?.id === highlightId);
   return (
-    <div className={`w-full overflow-hidden rounded-lg border bg-white text-[11px] ${mine ? "border-brand-orange ring-1 ring-brand-orange/30" : "border-slate-200"}`}>
+    <div className={`w-full overflow-hidden rounded-control border bg-surface text-xs ${mine ? "border-brand ring-1 ring-brand-line" : "border-line"}`}>
       {[m.a, m.b].map((team, s) => {
         const won = !!team && m.winner?.id === team.id;
         return (
-          <div key={s} className={`flex items-center gap-2 py-1.5 pr-2.5 ${s ? "border-t border-slate-100" : ""}`}>
-            <span className={`h-4 w-1 shrink-0 rounded-r ${won ? "bg-emerald-500" : "bg-transparent"}`} />
+          <div key={s} className={`flex items-center gap-2 py-1.5 pr-2.5 ${s ? "border-t border-line-soft" : ""}`}>
+            <span className={`h-4 w-1 shrink-0 rounded-r-chip ${won ? "bg-success-solid" : "bg-transparent"}`} />
             <span
               className={`min-w-0 flex-1 truncate ${
                 !team
-                  ? "text-slate-400 italic"
-                  : `font-semibold ${m.winner && !won ? "text-slate-400" : team.id === highlightId ? "text-brand-orange" : "text-slate-800"}`
+                  ? "text-subtle italic"
+                  : `font-semibold ${m.winner && !won ? "text-subtle" : team.id === highlightId ? "text-brand" : "text-ink"}`
               }`}
             >
               {team?.name ?? "TBD"}
             </span>
-            <span className={`font-bold tabular-nums ${won ? "text-slate-900" : "text-slate-400"}`}>{m.score?.[s] ?? ""}</span>
+            <span className={`font-bold tabular-nums ${won ? "text-ink" : "text-subtle"}`}>{m.score?.[s] ?? ""}</span>
           </div>
         );
       })}

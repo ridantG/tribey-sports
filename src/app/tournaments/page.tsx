@@ -16,10 +16,10 @@ export default function TournamentsPage() {
       footer={<SideCard title={COLLEGE} sub="Campus Sports Council" status="Active" />}
       top={
         <>
-          <span className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-            <GraduationCap size={16} className="text-brand-orange" /> {COLLEGE}
+          <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <GraduationCap size={16} className="text-brand" /> {COLLEGE}
           </span>
-          <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">Inter-college & inter-department sports</span>
+          <span className="rounded-full bg-well-strong px-2 py-1 text-xs font-semibold text-muted">Inter-college & inter-department sports</span>
           <Link href="/tournaments/host" className={`${btn("accent", "sm")} ml-auto`}>
             <Plus size={13} /> Host a tournament
           </Link>
@@ -43,18 +43,18 @@ export default function TournamentsPage() {
             <Card key={t.id} className="overflow-hidden">
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element -- remote mock photo */}
-                <img src={t.photo} alt="" loading="lazy" className="h-40 w-full bg-slate-200 object-cover" />
+                <img src={t.photo} alt="" loading="lazy" className="h-40 w-full bg-line object-cover" />
                 <span className="absolute top-2 left-2">
                   <StatusBadge status={t.status} />
                 </span>
               </div>
               <div className="space-y-3 p-4">
                 <div>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-subtle">
                     {t.sport} • {{ groups: "Groups + knockout", knockout: "Knockout", league: "Round-robin league" }[t.format]} • {t.organiser}
                   </p>
-                  <h2 className="text-base leading-tight font-semibold text-slate-900">{t.name}</h2>
-                  <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">
+                  <h2 className="text-base leading-tight font-semibold text-ink">{t.name}</h2>
+                  <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                     <span className="flex items-center gap-1">
                       <CalendarDays size={12} /> {t.dates}
                     </span>
@@ -67,17 +67,17 @@ export default function TournamentsPage() {
                   </div>
                 </div>
                 <div>
-                  <div className="flex justify-between text-[11px]">
-                    <span className="font-medium text-slate-700">
+                  <div className="flex justify-between text-xs">
+                    <span className="font-medium text-body">
                       {filled} / {t.slots} teams confirmed
                     </span>
-                    <span className="text-slate-500">{t.status === "open" ? `Closes ${t.closes}` : "Draw locked"}</span>
+                    <span className="text-subtle">{t.status === "open" ? `Closes ${t.closes}` : "Draw locked"}</span>
                   </div>
-                  <div className="mt-1 h-1 rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-brand-orange" style={{ width: `${(filled / t.slots) * 100}%` }} />
+                  <div className="mt-1 h-1 rounded-full bg-well-strong">
+                    <div className="h-full rounded-full bg-brand" style={{ width: `${(filled / t.slots) * 100}%` }} />
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+                <div className="flex flex-wrap gap-2 border-t border-line-soft pt-3">
                   {t.status === "open" && (
                     <Link href={`${base}/register`} className={btn("accent", "sm")}>
                       Register team

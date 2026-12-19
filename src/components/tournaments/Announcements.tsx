@@ -43,13 +43,13 @@ export default function Announcements({
         </form>
       )}
       {items.length === 0 ? (
-        <p className="mt-3 text-xs text-slate-500">No announcements yet.</p>
+        <p className="mt-3 text-sm text-subtle">No announcements yet.</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {items.map((a) => (
-            <li key={a.id} className="rounded-lg bg-slate-50 px-3 py-2">
-              <p className="text-xs text-slate-800">{a.text}</p>
-              <p className="mt-0.5 text-[10px] text-slate-500">{a.at}</p>
+            <li key={a.id} className="rounded-control bg-well px-3 py-2">
+              <p className="text-sm text-ink">{a.text}</p>
+              <p className="mt-0.5 text-xs text-subtle">{a.at}</p>
             </li>
           ))}
         </ul>
