@@ -616,8 +616,6 @@ export default function HostWizard() {
             </Card>
           )}
 
-          <Card className="p-4 lg:hidden">{progression}</Card>
-
           {step < 3 && errors[step].length > 0 && (
             <Notice tone="warning" icon={<TriangleAlert size={18} />} title="Before you continue">
               <ul className="mt-1 list-disc space-y-0.5 pl-5">
@@ -627,6 +625,8 @@ export default function HostWizard() {
               </ul>
             </Notice>
           )}
+
+          <Card className="p-4 lg:hidden">{progression}</Card>
         </div>
 
         <div className="space-y-4">
