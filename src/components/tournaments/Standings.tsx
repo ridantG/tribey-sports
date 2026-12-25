@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Medal, Network, Scale, Swords, Trophy, Users, Zap } from "lucide-react";
-import { Avatar, Badge, Card, CardHeader, Empty, SectionHeader, Segmented, StatTile, TeamMark, btn, linkClass, tableBody, tableHead } from "@/components/ui";
+import { ChevronRight, Medal, Network, Trophy } from "lucide-react";
+import { Avatar, Badge, Card, CardHeader, Empty, SectionHeader, Segmented, TeamMark, linkClass, tableBody, tableHead } from "@/components/ui";
 import { leaders } from "@/lib/stats";
 import type { StatDef } from "@/lib/tournament-data";
 import { PageHeader } from "./Console";
@@ -116,7 +116,7 @@ export function Leaderboard({ stat, n = 5, title }: { stat: StatDef; n?: number;
   const top = leaders([...records.values()].filter((r) => r.team.status === "approved"), stat.key, n);
   return (
     <Card className="p-4 sm:p-5">
-      <CardHeader title={title ?? `Most ${stat.label}`} sub={`Tournament leaders • ${stat.label.toLowerCase()}`} icon={<Medal size={14} />} />
+      <CardHeader title={title ?? `Most ${stat.label}`} sub={`Most ${stat.label.toLowerCase()} so far`} icon={<Medal size={14} />} />
       {top.length === 0 ? (
         <div className="mt-3">
           <Empty>No {stat.label.toLowerCase()} recorded yet.</Empty>
@@ -156,74 +156,50 @@ export function Leaderboard({ stat, n = 5, title }: { stat: StatDef; n?: number;
 /** Top scorers by the tournament's scoring stat — the Overview widget. */
 export function ScorersCard({ n = 3 }: { n?: number }) {
   const { t } = useTournament();
-  return <Leaderboard stat={t.stats[0]} n={n} title={t.stats[0].key === "goals" ? "Golden Boot Race" : `Top ${t.stats[0].label}`} />;
+  return <Leaderboard stat={t.stats[0]} n={n} title={t.stats[0].key === "goals" ? "Top scorers" : `Top ${t.stats[0].label}`} />;
 }
 
 export default function Standings() {
-  const { t, groups, slots, out } = useTournament();
+  const { t, groups } = useTournament();
   const [show, setShow] = useState("all");
   const base = `/tournaments/${t.id}`;
   const league = t.format === "league";
-  const tableSlots = groups.length ? slots.filter((s) => s.group !== undefined) : slots;
-  const played = tableSlots.filter((s) => s.m.score);
-  const scored = played.filter((s) => !s.forfeit).reduce((n, s) => n + s.m.score![0] + s.m.score![1], 0);
-  const approved = t.teams.filter((x) => x.status === "approved");
   const achievements = t.stats.filter((s) => !s.discipline);
   const shown = show === "all" ? groups : groups.filter((g) => g.letter === show);
 
   return (
     <>
       <PageHeader
-        eyebrow={groups.length && groups.every((g) => g.complete) ? (league ? "League complete" : "Group stage complete • knockouts seeded") : `${t.sport} • ${t.college}`}
-        title="Standings & Stats"
+        eyebrow={groups.length && groups.every((g) => g.complete) ? (league ? "League complete" : "Group stage complete") : undefined}
+        title="Table & stats"
         sub={
-          league
-            ? "One table, everyone plays everyone. Ties split on goal difference, then goals scored."
-            : groups.length
-              ? "Top 2 of each group advance to the quarter-finals. Ties split on goal difference, then goals scored."
-              : "A straight knockout — follow the bracket on Fixtures."
-        }
-        actions={
           <>
-            {groups.length > 1 && (
-              <Segmented
-                label="Groups"
-                value={show}
-                onChange={setShow}
-                options={[{ value: "all", label: "All groups" }, ...groups.map((g) => ({ value: g.letter, label: `Group ${g.letter}` }))]}
-              />
+            {league
+              ? "Everyone plays everyone. "
+              : groups.length
+                ? "Top 2 of each group go through to the knockouts. "
+                : "Straight knockout: follow the bracket on Matches. "}
+            {groups.length > 0 && (
+              <>
+                Ties are split on goal difference, then goals scored.{" "}
+                <Link href={`${base}/rules`} className="font-medium text-brand-strong underline underline-offset-2 hover:no-underline">
+                  Full rules
+                </Link>
+              </>
             )}
-            <Link href={`${base}/rules`} className={btn("outline", "sm")}>
-              <Scale /> Tie-breaker rules
-            </Link>
           </>
         }
+        actions={
+          groups.length > 1 && (
+            <Segmented
+              label="Groups"
+              value={show}
+              onChange={setShow}
+              options={[{ value: "all", label: "All groups" }, ...groups.map((g) => ({ value: g.letter, label: `Group ${g.letter}` }))]}
+            />
+          )
+        }
       />
-
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile
-          label={groups.length ? (league ? "League matches" : "Group matches") : "Matches played"}
-          icon={<Swords size={14} />}
-          value={played.length}
-          unit={`/ ${tableSlots.length}`}
-          progress={played.length / Math.max(1, tableSlots.length)}
-        />
-        <StatTile label={`Total ${t.stats[0].label.toLowerCase()}`} icon={<Zap size={14} />} value={scored} note={`${(scored / Math.max(1, played.filter((s) => !s.forfeit).length)).toFixed(2)} per match`} />
-        <StatTile
-          label={league ? "Leader" : groups.length ? "Qualified" : "Teams"}
-          icon={<Trophy size={14} />}
-          value={
-            league
-              ? (groups[0]?.table[0]?.team.name ?? "—")
-              : groups.length
-                ? groups.filter((g) => g.complete).length * 2
-                : approved.length
-          }
-          unit={!league && groups.length ? `/ ${groups.length * 2}` : undefined}
-          note={league ? `${groups[0]?.table[0]?.pts ?? 0} pts` : groups.length ? "Top 2 per group" : `of ${t.slots} slots`}
-        />
-        <StatTile label="Squads" icon={<Users size={14} />} value={approved.length} note={out.size ? `${out.size} disqualified` : "No disqualifications"} />
-      </div>
 
       {groups.length ? (
         <div className={`grid grid-cols-1 gap-4 ${league ? "" : "xl:grid-cols-2"}`}>
@@ -255,11 +231,11 @@ export default function Standings() {
       )}
 
       <div className="mt-8">
-        <SectionHeader title="Achievements" icon={<Trophy size={20} />} action={<span className="text-sm text-subtle">From match scoresheets</span>} />
+        <SectionHeader title="Player leaders" icon={<Trophy size={20} />} />
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {achievements.map((s, i) => (
-          <Leaderboard key={s.key} stat={s} title={i === 0 && s.key === "goals" ? "Golden Boot" : undefined} />
+          <Leaderboard key={s.key} stat={s} title={i === 0 && s.key === "goals" ? "Top scorers" : undefined} />
         ))}
       </div>
 

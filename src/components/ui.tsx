@@ -25,46 +25,6 @@ export function CardHeader({ title, sub, icon, action }: { title: ReactNode; sub
   );
 }
 
-/** Dashboard KPI tile: label + icon, big value with muted unit, note, optional progress bar (0–1). */
-export function StatTile({
-  label,
-  value,
-  unit,
-  note,
-  icon,
-  progress,
-  bar = "bg-brand",
-}: {
-  label: string;
-  value: ReactNode;
-  unit?: string;
-  note?: ReactNode;
-  icon?: ReactNode;
-  progress?: number;
-  bar?: string;
-}) {
-  return (
-    <Card className="flex flex-col p-4">
-      <div className="flex items-start justify-between gap-2 text-xs font-medium text-muted">
-        {label}
-        {icon && <span className="text-brand">{icon}</span>}
-      </div>
-      <div className="mt-2 truncate font-display text-display font-bold text-ink tabular-nums">
-        {value}
-        {unit && <span className="ml-1 font-sans text-sm font-normal text-subtle">{unit}</span>}
-      </div>
-      {note && <div className="mt-1 text-xs text-subtle">{note}</div>}
-      {progress !== undefined && (
-        <div className="mt-auto pt-3">
-          <div className="h-1.5 overflow-hidden rounded-full bg-well-strong">
-            <div className={`h-full rounded-full transition-[width] duration-500 ${bar}`} style={{ width: `${Math.min(1, Math.max(0, progress)) * 100}%` }} />
-          </div>
-        </div>
-      )}
-    </Card>
-  );
-}
-
 /** Segmented control (tabs on a grey track). */
 export function Segmented<T extends string>({
   options,

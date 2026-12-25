@@ -9,9 +9,8 @@ export default async function Page({ params }: PageProps<"/tournaments/[id]/rule
   return (
     <>
       <PageHeader
-        eyebrow="Rules & Governance"
-        title="Tournament Constitution & Code of Conduct"
-        sub={`Applies to every registered squad, official and substitute in the ${t.name}.`}
+        title="Rules & code of conduct"
+        sub={`Applies to every team, player and official in the ${t.name}.`}
         actions={<PrintButton />}
       />
 

@@ -119,7 +119,7 @@ const initial = {
 };
 type Draft = typeof initial;
 
-const steps = ["Basics & Sport", "Format & Venue", "Rules & Eligibility", "Publish"];
+const steps = ["Basics", "Format & venue", "Rules", "Publish"];
 const storageKey = "tribey:host-draft:v3";
 
 export default function HostWizard() {
@@ -206,7 +206,7 @@ export default function HostWizard() {
               Host a tournament <span className="text-faint">›</span>{" "}
             </span>
             <span className="font-semibold text-brand">
-              Stage {step + 1} of {steps.length}
+              Step {step + 1} of {steps.length}
             </span>
           </span>
           <Badge tone={loaded ? "success" : "neutral"} dot className="ml-auto">
@@ -220,14 +220,14 @@ export default function HostWizard() {
     >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-display font-bold text-ink sm:text-4xl">{["Basics & Sport Discipline", "Format Architecture & Pitch Scheduling", "Eligibility & Fair Play Rules", "Review & Publish"][step]}</h1>
+          <h1 className="font-display text-display font-bold text-ink sm:text-4xl">{["The basics", "Format & venue", "Who can play & rules", "Review & publish"][step]}</h1>
           <p className="mt-1 text-sm text-muted">
             {
               [
-                "Sport, organiser, schedule windows, slots and awards.",
-                "Bracket structure, venue and pitch allocation, match timing.",
-                "Who can play, college ID checks and the disciplinary code.",
-                "Check every setting, then open registrations.",
+                "Name, sport, dates, number of teams and prizes.",
+                "How teams play each other, where, and how long matches last.",
+                "Eligibility, ID checks and cards.",
+                "Check everything, then open registration.",
               ][step]
             }
           </p>
@@ -264,7 +264,7 @@ export default function HostWizard() {
         <div className="space-y-4 lg:col-span-2">
           {step === 0 && (
             <>
-              <Section n={1} title="Select Sport Discipline">
+              <Section n={1} title="Sport">
                 <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
                   {sports.map((x) => {
                     const on = d.sport === x.name;
@@ -309,7 +309,7 @@ export default function HostWizard() {
                 </div>
               </Section>
 
-              <Section n={2} title="Tournament Identity & Host">
+              <Section n={2} title="Name & organiser">
                 <div className="mb-3 flex items-center gap-3">
                   <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-card border border-dashed border-field-line bg-well">
                     {d.logo ? (
@@ -369,7 +369,7 @@ export default function HostWizard() {
                 </div>
               </Section>
 
-              <Section n={3} title="Schedule & Play Windows">
+              <Section n={3} title="Dates & times">
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                   <Field label="Start date">
                     <input type="date" value={d.start} onChange={(e) => set("start", e.target.value)} className={fieldClass} />
@@ -386,7 +386,7 @@ export default function HostWizard() {
                 </div>
               </Section>
 
-              <Section n={4} title="Slots & Awards">
+              <Section n={4} title="Teams & prizes">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <Field label="Team slots">
                     <Stepper value={d.squads} onChange={(v) => set("squads", v)} min={2} max={64} />
@@ -409,7 +409,7 @@ export default function HostWizard() {
 
           {step === 1 && (
             <>
-              <Section n={1} title="Tournament Architecture" sub={`${d.squads} squads`}>
+              <Section n={1} title="Format" sub={`${d.squads} teams`}>
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
                   {formats.map((f) => {
                     const on = d.format === f.id;
@@ -433,7 +433,7 @@ export default function HostWizard() {
                 </div>
               </Section>
 
-              <Section n={2} title="Venue & Pitch Operations">
+              <Section n={2} title="Venue & pitches">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <div className="md:col-span-2">
                     <Field label="Venue">
@@ -456,7 +456,7 @@ export default function HostWizard() {
 
           {step === 2 && (
             <>
-              <Section n={1} title="Eligibility & Squad Limits">
+              <Section n={1} title="Who can play">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <Field label="Min squad size">
                     <Stepper value={d.squadMin} onChange={(v) => set("squadMin", v)} min={1} max={30} />
@@ -474,14 +474,14 @@ export default function HostWizard() {
                 </div>
               </Section>
 
-              <Section n={2} title="Student Verification">
+              <Section n={2} title="ID checks">
                 <div className="space-y-2">
                   <Toggle checked={d.idCheck} onChange={(v) => set("idCheck", v)} title="College ID check at the pitch desk" sub="Every player shows their college ID card; the roll number must match the registered squad." />
                   <Toggle checked={d.medical} onChange={(v) => set("medical", v)} title="Medical fitness & code of conduct" sub="Captains confirm every player is fit to play and accepts the college sports code of conduct." />
                 </div>
               </Section>
 
-              <Section n={3} title="Disciplinary System & Tie-Breakers">
+              <Section n={3} title="Cards & tie-breakers">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <Field label="Yellow cards for a 1-match ban">
                     <Stepper value={d.yellowBan} onChange={(v) => set("yellowBan", v)} min={1} max={5} />
@@ -506,7 +506,7 @@ export default function HostWizard() {
                 )}
               </Section>
 
-              <Section n={4} title="Additional Rules" sub="Anything specific to this tournament — added to the rulebook squads see">
+              <Section n={4} title="Extra rules" sub="Anything else teams should know. Added to the rules page.">
                 <form
                   className="flex gap-2"
                   onSubmit={(e) => {

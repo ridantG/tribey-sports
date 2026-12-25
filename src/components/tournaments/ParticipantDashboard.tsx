@@ -25,7 +25,7 @@ export default function ParticipantDashboard() {
 
   return (
     <>
-      <PageHeader eyebrow="Player Hub" title={myTeam ? `Welcome back, ${me?.name.split(" ")[0]}` : t.name} sub={`${t.sport} • ${t.dates} • ${t.venue}`} />
+      <PageHeader eyebrow="Player view" title={myTeam ? `Welcome back, ${me?.name.split(" ")[0]}` : t.name} sub={`${t.sport} • ${t.dates} • ${t.venue}`} />
 
       {!myTeam ? (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-5">

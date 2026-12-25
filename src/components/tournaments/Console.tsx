@@ -21,7 +21,7 @@ function Logo({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <span>
           <span className="block font-display text-xl leading-none font-bold text-ink">Tribey</span>
-          <span className="block text-xs text-subtle">College Sports Console</span>
+          <span className="block text-xs text-subtle">Campus tournaments</span>
         </span>
       )}
     </Link>

@@ -1,18 +1,17 @@
 import Link from "next/link";
-import { CalendarDays, GraduationCap, MapPin, Plus, Radio, Trophy, Users } from "lucide-react";
-import { Badge, Card, StatTile, btn } from "@/components/ui";
+import { CalendarDays, GraduationCap, MapPin, Plus, Trophy } from "lucide-react";
+import { Badge, Card, btn } from "@/components/ui";
 import { ConsoleFrame, PageHeader, SideCard } from "@/components/tournaments/Console";
 import { hubNav } from "@/components/tournaments/hubNav";
 import StatusBadge from "@/components/tournaments/StatusBadge";
 import { COLLEGE, tournaments } from "@/lib/tournament-data";
-
-const plural = (n: number, word: string) => `${word}${n === 1 ? "" : "s"}`;
 
 export default function TournamentsPage() {
   const approved = tournaments.flatMap((t) => t.teams.filter((x) => x.status === "approved"));
   const departments = new Set(approved.map((x) => x.department)).size;
   const live = tournaments.filter((t) => t.status === "live").length;
   const open = tournaments.filter((t) => t.status === "open").length;
+  const students = approved.reduce((n, x) => n + x.players.length, 0);
 
   return (
     <ConsoleFrame
@@ -33,16 +32,12 @@ export default function TournamentsPage() {
         </>
       }
     >
-      <PageHeader eyebrow={`${COLLEGE} • Campus Athletics`} title="Campus Tournaments" sub="Every inter-department and inter-hostel competition, in one console." />
+      <PageHeader
+        title="Campus tournaments"
+        sub={`${live} live • ${open} open for registration • ${approved.length} teams and ${students} students from ${departments} departments`}
+      />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Live now" icon={<Radio size={16} />} value={live} unit={plural(live, "tournament")} />
-        <StatTile label="Registrations open" icon={<CalendarDays size={16} />} value={open} unit={plural(open, "tournament")} />
-        <StatTile label="Teams competing" icon={<Users size={16} />} value={approved.length} unit="teams" note={`${departments} departments & hostels`} />
-        <StatTile label="Students playing" icon={<GraduationCap size={16} />} value={approved.reduce((n, x) => n + x.players.length, 0)} unit="students" />
-      </div>
-
-      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
         {tournaments.map((t, i) => {
           const filled = t.teams.filter((x) => x.status === "approved").length;
           const base = `/tournaments/${t.id}`;
@@ -69,7 +64,7 @@ export default function TournamentsPage() {
                     {t.sport} • {{ groups: "Groups + knockout", knockout: "Knockout", league: "Round-robin league" }[t.format]} • {t.organiser}
                   </p>
                   <h2 className="mt-1 font-display text-2xl leading-tight font-bold text-ink">
-                    <Link href={`${base}/${registering ? "register" : "organiser"}`} className="rounded-chip hover:text-brand-strong">
+                    <Link href={`${base}/organiser`} className="rounded-chip hover:text-brand-strong">
                       {t.name}
                     </Link>
                   </h2>
@@ -100,23 +95,22 @@ export default function TournamentsPage() {
                   {registering ? (
                     <>
                       <Link href={`${base}/register`} className={btn("accent", "sm")}>
-                        Register team
+                        Register a team
                       </Link>
                       <Link href={`${base}/organiser`} className={btn("outline", "sm")}>
-                        Open console
+                        Manage
                       </Link>
                     </>
                   ) : (
-                    <Link href={`${base}/organiser`} className={btn("primary", "sm")}>
-                      Open console
-                    </Link>
+                    <>
+                      <Link href={`${base}/organiser`} className={btn("primary", "sm")}>
+                        Manage
+                      </Link>
+                      <Link href={`${base}/fixtures`} className={btn("outline", "sm")}>
+                        Matches & results
+                      </Link>
+                    </>
                   )}
-                  <Link href={`${base}/participant`} className={btn("ghost", "sm")}>
-                    Player hub
-                  </Link>
-                  <Link href={`${base}/fixtures`} className={btn("ghost", "sm")}>
-                    Fixtures
-                  </Link>
                 </div>
               </div>
             </Card>
