@@ -1,17 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Ban, CalendarDays, CircleCheck, Goal, Lock, Network, Users } from "lucide-react";
-import { Badge, Button, Card, CardHeader, Segmented, StatTile, fieldClass } from "@/components/ui";
+import { Lock, Network } from "lucide-react";
+import { Badge, Card, CardHeader, Segmented } from "@/components/ui";
 import Bracket from "./Bracket";
 import { PageHeader } from "./Console";
 import { useMatchEditor } from "./MatchRow";
 import PrintButton from "./PrintButton";
 import { useTournament } from "./TournamentStore";
-import type { Team } from "@/lib/tournament-data";
 
 export default function Fixtures() {
-  const { t, rounds, slots, groups, groupsLocked, myTeam, out, disqualify } = useTournament();
+  const { t, rounds, slots, groups, groupsLocked, myTeam, out } = useTournament();
   const { row, sheet } = useMatchEditor();
   const [stage, setStage] = useState("all");
 
@@ -33,43 +32,12 @@ export default function Fixtures() {
   return (
     <>
       <PageHeader
-        eyebrow={t.format === "league" ? "Fixtures • Round-robin league" : t.format === "groups" ? "Fixtures • Groups + knockout" : "Fixtures • Knockout"}
-        title="Tournament Fixtures & Match Matrix"
-        sub={`${t.name} • ${approved.length} squads • ${t.pitches} pitch${t.pitches > 1 ? "es" : ""} at ${t.venue}`}
+        title="Matches"
+        sub={`${played.length} of ${slots.length} played • ${alive} of ${approved.length} teams still in • ${goals} ${t.stats[0].label.toLowerCase()}${walkovers ? ` • ${walkovers} walkover${walkovers > 1 ? "s" : ""}` : ""}`}
         actions={<PrintButton label="Print fixtures" />}
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Total Matches" icon={<CalendarDays size={14} />} value={slots.length} unit="fixtures" note={`${stages.length} stages`} />
-        <StatTile
-          label="Completed"
-          icon={<CircleCheck size={14} />}
-          value={played.length}
-          unit="matches"
-          note={`${Math.round((played.length / Math.max(1, slots.length)) * 100)}% done • ${slots.length - played.length} to play`}
-          progress={played.length / Math.max(1, slots.length)}
-          bar="bg-success-solid"
-        />
-        <StatTile
-          label="Squads Remaining"
-          icon={<Users size={14} />}
-          value={alive}
-          unit={`/ ${approved.length}`}
-          note={t.format === "league" ? `${out.size} disqualified` : `${approved.length - alive} eliminated`}
-          progress={alive / Math.max(1, approved.length)}
-          bar="bg-ink"
-        />
-        <StatTile
-          label={`Total ${t.stats[0].label.toLowerCase()}`}
-          icon={<Goal size={14} />}
-          value={goals}
-          note={`${(goals / Math.max(1, played.length - walkovers)).toFixed(2)} per match${walkovers ? ` • ${walkovers} walkover${walkovers > 1 ? "s" : ""}` : ""}`}
-          progress={1}
-          bar="bg-info-solid"
-        />
-      </div>
-
-      <div className="no-print mt-4">
+      <div className="no-print">
         <Segmented
           label="Stage"
           value={stage}
@@ -85,7 +53,7 @@ export default function Fixtures() {
       <Card className="mt-4 p-4">
         <CardHeader
           icon={<Network size={14} />}
-          title="Championship Knockout Tree"
+          title="Bracket"
           sub={groups.length ? `Top 2 of ${groups.length} groups • single elimination` : "Single elimination • approved teams in draw order"}
           action={
             <span className="flex items-center gap-3 text-xs text-muted">
@@ -105,8 +73,6 @@ export default function Fixtures() {
         </div>
       </Card>
       )}
-
-      <Disqualify teams={approved.filter((x) => !out.has(x.id))} out={approved.filter((x) => out.has(x.id))} onDisqualify={disqualify} />
 
       {shown.map((name) => {
         const list = inStage(name);
@@ -131,54 +97,5 @@ export default function Fixtures() {
 
       {sheet}
     </>
-  );
-}
-
-function Disqualify({ teams, out, onDisqualify }: { teams: Team[]; out: Team[]; onDisqualify: (team: Team, reason: string) => void }) {
-  return (
-    <Card className="no-print mt-4 p-4">
-      <CardHeader
-        icon={<Ban size={14} />}
-        title="No-shows & Disqualifications"
-        sub="Record a no-show on any match below. A disqualified team forfeits every remaining fixture automatically — results already played stand."
-      />
-      <form
-        className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[14rem_1fr_auto]"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget);
-          const team = teams.find((x) => x.id === f.get("team"));
-          const reason = String(f.get("reason")).trim();
-          if (team && confirm(`Disqualify ${team.name}? Their remaining fixtures are awarded to opponents. This can't be undone.`)) {
-            onDisqualify(team, reason);
-            e.currentTarget.reset();
-          }
-        }}
-      >
-        <select name="team" required aria-label="Team to disqualify" defaultValue="" className={fieldClass}>
-          <option value="" disabled>
-            Choose team…
-          </option>
-          {teams.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name}
-            </option>
-          ))}
-        </select>
-        <input name="reason" maxLength={80} placeholder="Reason (e.g. ineligible player)" aria-label="Reason" className={fieldClass} />
-        <Button variant="outline" size="sm" className="h-10">
-          <Ban /> Disqualify
-        </Button>
-      </form>
-      {out.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {out.map((x) => (
-            <Badge key={x.id} tone="danger">
-              {x.name} • DQ
-            </Badge>
-          ))}
-        </div>
-      )}
-    </Card>
   );
 }

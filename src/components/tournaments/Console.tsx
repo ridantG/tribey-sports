@@ -3,8 +3,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronsUpDown, Trophy, Zap } from "lucide-react";
-import { Avatar, Badge } from "@/components/ui";
+import { ChevronsUpDown, RotateCcw, Trophy, Zap } from "lucide-react";
+import { Badge, Button } from "@/components/ui";
 import { useTournament } from "./TournamentStore";
 
 /** `match`: another path prefix that also marks this item active (e.g. player profiles under Standings). */
@@ -161,14 +161,12 @@ export function SideCard({ title, sub, status, children }: { title: string; sub:
   );
 }
 
-/** Top bar for a tournament: switcher, live stage, player/organiser toggle, director. */
+/** Top bar for a tournament: switcher and live stage. */
 export function TournamentTopBar({ options }: { options: { id: string; name: string }[] }) {
   const { t, next, champion } = useTournament();
   const path = usePathname();
   const router = useRouter();
-  const base = `/tournaments/${t.id}`;
-  const section = path.slice(base.length + 1).split("/")[0] || "organiser";
-  const playerView = ["participant", "players", "register"].includes(section);
+  const section = path.slice(`/tournaments/${t.id}`.length + 1).split("/")[0] || "organiser";
 
   const status =
     t.status === "open" ? (
@@ -211,30 +209,21 @@ export function TournamentTopBar({ options }: { options: { id: string; name: str
       </label>
       <span className="hidden md:inline-flex">{status}</span>
 
-      <div className="ml-auto hidden items-center gap-4 sm:flex">
-        <div className="flex rounded-control bg-well-strong p-1">
-          {[
-            { href: `${base}/participant`, label: "Player view", on: playerView },
-            { href: `${base}/organiser`, label: "Organiser console", on: !playerView },
-          ].map((x) => (
-            <Link
-              key={x.href}
-              href={x.href}
-              aria-current={x.on ? "page" : undefined}
-              className={`flex min-h-8 items-center rounded-chip px-3 text-xs font-semibold whitespace-nowrap transition-colors ${x.on ? "bg-surface text-ink shadow-raised" : "text-muted hover:text-ink"}`}
-            >
-              {x.label}
-            </Link>
-          ))}
-        </div>
-        <span className="hidden items-center gap-2.5 xl:flex">
-          <Avatar name={t.organiser} className="h-9 w-9 bg-ink! text-xs text-white!" />
-          <span className="leading-tight">
-            <span className="block max-w-40 truncate text-sm font-semibold text-ink">{t.organiser}</span>
-            <span className="block text-xs text-subtle">Director</span>
-          </span>
-        </span>
-      </div>
     </>
+  );
+}
+
+/** Restores the demo data. Lives in the sidebar footer, away from everyday actions. */
+export function ResetDemoButton() {
+  const { reset } = useTournament();
+  return (
+    <Button
+      variant="ghost"
+      size="xs"
+      className="w-full text-subtle"
+      onClick={() => confirm("Reset all registrations, results and stats to the demo data?") && reset()}
+    >
+      <RotateCcw /> Reset demo data
+    </Button>
   );
 }
