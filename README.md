@@ -8,6 +8,7 @@ cp .env.local.example .env.local   # then fill in your Supabase URL + anon key
 npm run dev                        # http://localhost:3000 → /tournaments
 ```
 
+- `src/app/admin/` – admin dashboard: every tournament's teams, matches, next match and to-dos (reads the same saved data)
 - `src/app/tournaments/` – campus hub, `host` (4-step wizard), and per tournament: `organiser` (overview + matchday operations), `fixtures` (results, no-shows, disqualifications), `standings` (tables, achievements, all players), `players/[playerId]`, `rules`, `participant` (player hub), `register`
 - `src/components/tournaments/` – console shell, bracket tree, match rows, dashboards, registration, match sheet, player stats
 - `src/components/tournaments/TournamentStore.tsx` – shared tournament state (localStorage for now — **swap for Supabase here**)
