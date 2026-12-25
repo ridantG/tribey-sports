@@ -40,8 +40,8 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
       </div>
 
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className={tableHead}>
+        <table className="w-full text-left text-sm max-sm:block">
+          <thead className={`${tableHead} max-sm:hidden`}>
             <tr>
               <th>Team</th>
               <th className="hidden md:table-cell">Captain</th>
@@ -50,14 +50,15 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
               {!locked && <th className="text-right">Actions</th>}
             </tr>
           </thead>
-          <tbody className={tableBody}>
+          <tbody className={`${tableBody} max-sm:block`}>
             {shown.map((t) => {
               const captain = t.players.find((p) => p.id === t.captainId);
               const expanded = open === t.id;
               return (
                 <Fragment key={t.id}>
-                  <tr>
-                    <td className="pr-3">
+                  {/* Phones: each row becomes a small card (name + status, squad, then actions). */}
+                  <tr className="max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-3 max-sm:py-3 max-sm:[&_td]:py-0">
+                    <td className="pr-3 max-sm:col-start-1 max-sm:row-start-1">
                       <div className="font-semibold text-ink">{t.name}</div>
                       <div className="text-xs text-subtle">{t.department}</div>
                       <div className="text-xs text-subtle md:hidden">Captain: {captain?.name}</div>
@@ -66,7 +67,7 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
                       <div className="text-ink">{captain?.name}</div>
                       <div className="text-xs text-subtle">{t.phone}</div>
                     </td>
-                    <td className="pr-3">
+                    <td className="pr-3 max-sm:col-start-1 max-sm:row-start-2 max-sm:mt-1">
                       <button
                         type="button"
                         aria-expanded={expanded}
@@ -76,13 +77,13 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
                         {t.players.length} players <ChevronRight size={14} className={`transition-transform ${expanded ? "rotate-90" : ""}`} />
                       </button>
                     </td>
-                    <td className="pr-3">
+                    <td className="pr-3 max-sm:col-start-2 max-sm:row-start-1 max-sm:pr-0">
                       <Badge tone={statusTone[t.status]} className="capitalize">
                         {t.status}
                       </Badge>
                     </td>
                     {!locked && (
-                      <td className="text-right">
+                      <td className="text-right max-sm:col-span-2 max-sm:row-start-3 max-sm:mt-2 max-sm:text-left">
                         <div className="inline-flex gap-1.5">
                           {t.status !== "approved" && (
                             <Button
@@ -106,8 +107,8 @@ export default function RegistrationsTable({ teams, full, locked, onStatus }: Pr
                     )}
                   </tr>
                   {expanded && (
-                    <tr>
-                      <td colSpan={cols} className="pb-3">
+                    <tr className="max-sm:block max-sm:border-t-0!">
+                      <td colSpan={cols} className="pb-3 max-sm:block">
                         <div className="grid grid-cols-1 gap-x-4 gap-y-1 rounded-control bg-well px-3 py-2 sm:grid-cols-2">
                           {t.players.map((p) => (
                             <div key={p.id} className="flex items-center justify-between gap-2 py-0.5">

@@ -92,8 +92,8 @@ export default function OrganiserDashboard() {
             todo.map((x, i) => (
               <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 first:pt-0 last:pb-0">
                 <span className="shrink-0 [&_svg]:size-5">{x.icon}</span>
-                <span className="min-w-0 flex-1 text-sm font-medium text-ink">{x.text}</span>
-                {x.action}
+                <span className="min-w-0 flex-1 basis-[calc(100%-2rem)] text-sm font-medium text-ink sm:basis-0">{x.text}</span>
+                <span className="pl-8 sm:pl-0">{x.action}</span>
               </li>
             ))
           ) : (
